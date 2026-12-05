@@ -18,6 +18,15 @@
  *   - Theme toggle switches dark mode on and off
  *   - Day-card expand / collapse works
  *   - FAB navigation bar is visible and links are present
+ *
+ * Travel-map checks:
+ *   - Progress stats count up to the same values the static page shows
+ *   - With reduced motion the stats are final at once and nothing animates
+ *   - Sections below the fold fade in when scrolled into view
+ *   - Theme toggle switches dark mode off and on
+ *
+ * Screenshots are taken with reduced motion emulated so they show the settled
+ * page rather than half-finished entrance animations.
  */
 
 const { test, expect } = require('@playwright/test');
@@ -105,6 +114,8 @@ for (const pg of PAGES) {
       // the generic describe block; per-viewport screenshots are in the
       // itinerary-specific describe blocks below.
       if (testInfo.project.name !== 'Desktop Chrome') test.skip();
+      await page.emulateMedia({ reducedMotion: 'reduce' });
+      await page.reload({ waitUntil: 'domcontentloaded' });
       const screenshotPath = path.join(
         SCREENSHOTS_DIR,
         `${pg.name}-desktop-full.png`
@@ -122,6 +133,7 @@ for (const pg of PAGES) {
   test.describe(`${pg.name} — viewport screenshots`, () => {
     test(`full-page screenshot [${pg.name}]`, async ({ page }, testInfo) => {
       await blockExternalRequests(page);
+      await page.emulateMedia({ reducedMotion: 'reduce' });
       await page.goto(pg.url, { waitUntil: 'domcontentloaded' });
       await page.waitForTimeout(400); // let JS settle
 
@@ -299,5 +311,64 @@ test.describe('travel-map — structural checks', () => {
 
   test('has correct page title', async ({ page }) => {
     await expect(page).toHaveTitle("Tito's Travel Map");
+  });
+
+  const readProgressStats = (page) => page.evaluate(() =>
+    ['progressCountries', 'progressPercent', 'progressCities', 'progressContinents']
+      .map((id) => document.getElementById(id).textContent)
+  );
+
+  test('progress stats count up to their final values', async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await page.reload({ waitUntil: 'domcontentloaded' });
+    const finalStats = await readProgressStats(page);
+
+    await page.emulateMedia({ reducedMotion: 'no-preference' });
+    await page.addInitScript(() => {
+      document.addEventListener('DOMContentLoaded', () => {
+        const el = document.getElementById('progressCountries');
+        window.__countryCounts = [el.textContent];
+        new MutationObserver(() => window.__countryCounts.push(el.textContent))
+          .observe(el, { childList: true, characterData: true, subtree: true });
+      });
+    });
+    await page.reload({ waitUntil: 'domcontentloaded' });
+
+    await expect.poll(() => readProgressStats(page), { timeout: 10_000 }).toEqual(finalStats);
+    const seen = await page.evaluate(() => window.__countryCounts);
+    expect(seen[0]).toBe('0');
+    expect(new Set(seen).size).toBeGreaterThan(2);
+  });
+
+  test('reduced motion: stats are final at once and nothing animates', async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await page.reload({ waitUntil: 'domcontentloaded' });
+    const atLoad = await readProgressStats(page);
+    expect(atLoad[0]).not.toBe('0');
+    const running = await page.evaluate(() =>
+      document.getAnimations().filter((animation) => animation.playState === 'running').length
+    );
+    expect(running).toBe(0);
+    await page.waitForTimeout(2500);
+    expect(await readProgressStats(page)).toEqual(atLoad);
+  });
+
+  test('sections below the fold fade in when scrolled into view', async ({ page }) => {
+    const sections = page.locator('.reveal-on-scroll');
+    expect(await sections.count()).toBeGreaterThan(0);
+    const section = sections.last();
+    expect(await section.evaluate((el) => getComputedStyle(el).opacity)).toBe('0');
+    await section.scrollIntoViewIfNeeded();
+    await expect(section).toHaveClass(/\bis-revealed\b/);
+    await expect.poll(() => section.evaluate((el) => getComputedStyle(el).opacity)).toBe('1');
+  });
+
+  test('theme toggle switches dark mode off and on', async ({ page }) => {
+    const body = page.locator('body');
+    await expect(body).toHaveClass(/\bdark\b/);
+    await page.locator('#darkModeToggle').click();
+    await expect(body).not.toHaveClass(/\bdark\b/);
+    await page.locator('#darkModeToggle').click();
+    await expect(body).toHaveClass(/\bdark\b/);
   });
 });
