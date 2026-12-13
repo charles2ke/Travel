@@ -222,7 +222,7 @@ const TRANSPORT_DATA = [
   c('Ecuador', 'South America', 'metro tram bus ferry', 'Quito Metro, Trolebús and Ecovía, Cuenca tram, intercity buses, Galápagos inter-island boats.', 'Intercity buses are frequent and cheap from city terminals.'),
   c('Guyana', 'South America', 'minibus ferry', 'Numbered minibus routes from Georgetown, speedboats and river ferries.', 'Minibuses are fast and cheap; travel by day.'),
   c('Paraguay', 'South America', 'bus', 'City buses in Asunción and intercity buses from the Terminal de Ómnibus.', 'Ride-hailing apps (Bolt, Uber) are useful in Asunción.'),
-  c('Peru', 'South America', 'metro bus minibus', 'Lima Metro, Metropolitano BRT, combis and colectivos, PeruRail and Inca Rail to Machu Picchu, intercity coaches.', 'Book Machu Picchu trains well in advance; use reputable coach companies at night.'),
+  c('Peru', 'South America', 'metro rail bus minibus', 'Lima Metro, Metropolitano BRT, combis and colectivos, PeruRail and Inca Rail to Machu Picchu, intercity coaches.', 'Book Machu Picchu trains well in advance; use reputable coach companies at night.'),
   c('Suriname', 'South America', 'minibus ferry', 'Private minibuses on lettered routes from Paramaribo, boats into the interior.', 'Minibuses stop running early in the evening.'),
   c('Uruguay', 'South America', 'bus ferry', 'Montevideo buses, intercity coaches from Tres Cruces terminal, ferries to Buenos Aires.', 'Buquebus and Colonia Express ferries link Montevideo and Colonia to Buenos Aires.'),
   c('Venezuela', 'South America', 'metro bus minibus cable', 'Caracas Metro and Metrocable, buses and por puesto shared minibuses.', ADVISORY),
