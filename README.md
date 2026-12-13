@@ -14,11 +14,13 @@ Tito & Kanika US East Coast trip itinerary.
 
 - [<div class="card-header"> <div class="card-icon">🗽</div> </div> <div class="card-body"> <div> <div class="card-title">US East Coast Itinerary</div> <p class="card-description">Explore a detailed travel guide through the historic landmarks and vibrant cities of America's East Coast.</p> </div> <span class="card-button">View Itinerary →</span> </div>](us-east-coast-itinerary-day6-rebalanced-museum.html)
 - [<div class="card-header"> <div class="card-icon">🗺️</div> </div> <div class="card-body"> <div> <div class="card-title">Tito's Travel Map</div> <p class="card-description">Track Tito's adventures across the globe with an interactive travel map and city progress updates.</p> </div> <span class="card-button">View Map →</span> </div>](titos_travel_map_progress_with_cities.html)
+- [<div class="card-header"> <div class="card-icon">🚆</div> </div> <div class="card-body"> <div> <div class="card-title">Public Transport Guide</div> <p class="card-description">Metros, trains, buses and ferries for every country, with practical tips for getting around.</p> </div> <span class="card-button">View Guide →</span> </div>](public-transport.html)
 
 ## Project structure
 
 ```
 ├── index.html                               Entry point / page index
+├── public-transport.html
 ├── titos_travel_map_progress_with_cities.html
 ├── us-east-coast-itinerary-day6-rebalanced-museum.html
 ├── assets/
@@ -28,6 +30,7 @@ Tito & Kanika US East Coast trip itinerary.
     ├── itinerary.test.js
     ├── port-config.test.js
     ├── smoke.spec.js
+    ├── transport.test.js
 ```
 
 ## Getting started
@@ -51,6 +54,7 @@ npm run serve   # opens http://localhost:1985
 
 - **Unit tests** (Jest): `tests/itinerary.test.js`
 - **Unit tests** (Jest): `tests/port-config.test.js`
+- **Unit tests** (Jest): `tests/transport.test.js`
 - **Smoke tests** (Playwright): `tests/smoke.spec.js` — Desktop Chrome, Tablet Chrome, Mobile Chrome
 
 ## CI / CD

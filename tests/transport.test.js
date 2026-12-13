@@ -1,0 +1,167 @@
+/**
+ * Unit tests for the Public Transport Guide (public-transport.html + assets/js/transport.js).
+ */
+
+'use strict';
+
+const fs   = require('fs');
+const path = require('path');
+
+const ROOT = path.join(__dirname, '..');
+const HTML = path.join(ROOT, 'public-transport.html');
+const MAP  = path.join(ROOT, 'titos_travel_map_progress_with_cities.html');
+
+const {
+  MODES,
+  REGIONS,
+  TRANSPORT_DATA,
+  normalise,
+  filterCountries,
+  mapsLink,
+  renderCard,
+  initTransportPage,
+} = require('../assets/js/transport.js');
+
+/** Read the countryInfo object embedded in Tito's Travel Map */
+function mapCountries() {
+  const html = fs.readFileSync(MAP, 'utf-8');
+  const start = html.indexOf('{', html.indexOf('const countryInfo ='));
+  let depth = 0;
+  let end = start;
+  for (; end < html.length; end++) {
+    if (html[end] === '{') depth++;
+    else if (html[end] === '}' && --depth === 0) break;
+  }
+  return JSON.parse(html.slice(start, end + 1));
+}
+
+describe('transport data', () => {
+  test('covers every country on Tito\'s Travel Map with the same region', () => {
+    const countries = mapCountries();
+    const byName = new Map(TRANSPORT_DATA.map((c) => [c.name, c]));
+    const missing = [];
+    Object.entries(countries).forEach(([name, info]) => {
+      if (name === 'Antarctica') return;
+      const entry = byName.get(name);
+      if (!entry) missing.push(name);
+      else expect(entry.region).toBe(info.continent);
+    });
+    expect(missing).toEqual([]);
+  });
+
+  test('includes countries not on the map (e.g. Russia and the microstates)', () => {
+    const names = TRANSPORT_DATA.map((c) => c.name);
+    ['Andorra', 'Liechtenstein', 'Monaco', 'Russia', 'San Marino', 'Vatican City'].forEach((n) =>
+      expect(names).toContain(n)
+    );
+  });
+
+  test('has no duplicate countries', () => {
+    const names = TRANSPORT_DATA.map((c) => c.name);
+    expect(new Set(names).size).toBe(names.length);
+  });
+
+  test('every entry has a valid region, known modes, highlights and a tip', () => {
+    TRANSPORT_DATA.forEach((c) => {
+      expect(REGIONS).toContain(c.region);
+      expect(c.modes.length).toBeGreaterThan(0);
+      c.modes.forEach((m) => expect(MODES).toHaveProperty(m));
+      expect(c.highlights.length).toBeGreaterThan(10);
+      expect(c.tip.length).toBeGreaterThan(10);
+    });
+  });
+});
+
+describe('filterCountries', () => {
+  test('returns everything with no filters', () => {
+    expect(filterCountries(TRANSPORT_DATA)).toHaveLength(TRANSPORT_DATA.length);
+  });
+
+  test('filters by region', () => {
+    const result = filterCountries(TRANSPORT_DATA, { region: 'Oceania' });
+    expect(result.length).toBeGreaterThan(0);
+    expect(result.every((c) => c.region === 'Oceania')).toBe(true);
+  });
+
+  test('filters by mode', () => {
+    const result = filterCountries(TRANSPORT_DATA, { mode: 'cable' });
+    expect(result.map((c) => c.name)).toEqual(expect.arrayContaining(['Bolivia', 'Colombia']));
+    expect(result.every((c) => c.modes.includes('cable'))).toBe(true);
+  });
+
+  test('searches country names case- and accent-insensitively', () => {
+    expect(filterCountries(TRANSPORT_DATA, { query: 'JAPAN' }).map((c) => c.name)).toEqual(['Japan']);
+    expect(filterCountries(TRANSPORT_DATA, { query: 'sao tome' }).map((c) => c.name))
+      .toEqual(['Sao Tome and Principe']);
+  });
+
+  test('searches the highlights text', () => {
+    expect(filterCountries(TRANSPORT_DATA, { query: 'shinkansen' }).map((c) => c.name)).toEqual(['Japan']);
+  });
+
+  test('combines filters', () => {
+    expect(filterCountries(TRANSPORT_DATA, { query: 'japan', region: 'Europe' })).toHaveLength(0);
+  });
+
+  test('normalise strips accents and case', () => {
+    expect(normalise('  Côte ÉTÉ ')).toBe('cote ete');
+  });
+});
+
+describe('rendering', () => {
+  test('mapsLink encodes the country name', () => {
+    expect(mapsLink('Saint Kitts and Nevis')).toBe(
+      'https://www.google.com/maps/search/?api=1&query=public%20transport%20Saint%20Kitts%20and%20Nevis'
+    );
+  });
+
+  test('renderCard renders text safely (no HTML injection)', () => {
+    const card = renderCard({
+      name: '<img src=x onerror=alert(1)>',
+      region: 'Europe',
+      modes: ['metro'],
+      highlights: '<b>bold</b>',
+      tip: '<script>x</script>',
+    });
+    expect(card.querySelector('img')).toBeNull();
+    expect(card.querySelector('b')).toBeNull();
+    expect(card.querySelector('script')).toBeNull();
+    expect(card.querySelector('.country-name').textContent).toBe('<img src=x onerror=alert(1)>');
+    const link = card.querySelector('a.country-link');
+    expect(link.rel).toBe('noopener noreferrer');
+  });
+
+  test('initTransportPage renders all countries and reacts to filters', () => {
+    const html = fs.readFileSync(HTML, 'utf-8');
+    document.body.innerHTML = html.slice(html.indexOf('<body>') + 6, html.indexOf('<script'));
+    initTransportPage(document);
+
+    const cards = () => document.querySelectorAll('.country-card');
+    expect(cards()).toHaveLength(TRANSPORT_DATA.length);
+    expect(document.getElementById('resultCount').textContent)
+      .toBe(`${TRANSPORT_DATA.length} of ${TRANSPORT_DATA.length} countries`);
+
+    const search = document.getElementById('countrySearch');
+    search.value = 'kenya';
+    search.dispatchEvent(new Event('input'));
+    expect(cards()).toHaveLength(1);
+    expect(cards()[0].dataset.country).toBe('Kenya');
+
+    search.value = 'zzzz';
+    search.dispatchEvent(new Event('input'));
+    expect(cards()).toHaveLength(0);
+    expect(document.getElementById('emptyState').hidden).toBe(false);
+  });
+});
+
+describe('page wiring', () => {
+  test('index.html links to the public transport guide', () => {
+    const index = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf-8');
+    expect(index).toContain('href="public-transport.html"');
+  });
+
+  test('public-transport.html loads the external script', () => {
+    const html = fs.readFileSync(HTML, 'utf-8');
+    expect(html).toContain('<script src="assets/js/transport.js"></script>');
+  });
+});
