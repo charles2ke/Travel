@@ -24,6 +24,7 @@
  *   - With reduced motion the stats are final at once and nothing animates
  *   - Sections below the fold fade in when scrolled into view
  *   - Theme toggle switches dark mode off and on
+ *   - Country details pane shows public transport info
  *
  * Public-transport guide checks:
  *   - Every country card renders and the result count matches
@@ -370,6 +371,27 @@ test.describe('travel-map — structural checks', () => {
     await section.scrollIntoViewIfNeeded();
     await expect(section).toHaveClass(/\bis-revealed\b/);
     await expect.poll(() => section.evaluate((el) => getComputedStyle(el).opacity)).toBe('1');
+  });
+
+  test('country details pane shows public transport info', async ({ page }, testInfo) => {
+    await page.locator('#countrySearch').fill('Japan');
+    await page.locator('#countrySearchForm').evaluate((form) => form.requestSubmit());
+    const box = page.locator('#countryDialog #dialogTransport');
+    await expect(page.locator('#countryDialog')).toBeVisible();
+    await expect(page.locator('#dialogCountry')).toHaveText('Japan');
+    await expect(box).toContainText('Public transport');
+    await expect(box).toContainText('Shinkansen');
+    expect(await box.locator('.mode-chip').count()).toBeGreaterThan(0);
+    await expect(box.locator('a[href="public-transport.html"]')).toBeVisible();
+
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await box.scrollIntoViewIfNeeded();
+    const screenshotPath = path.join(
+      SCREENSHOTS_DIR,
+      `travel-map-transport-${viewportLabel(testInfo)}.png`
+    );
+    await page.screenshot({ path: screenshotPath });
+    expect(fs.existsSync(screenshotPath)).toBe(true);
   });
 
   test('theme toggle switches dark mode off and on', async ({ page }) => {

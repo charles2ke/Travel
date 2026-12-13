@@ -317,6 +317,57 @@ function renderCard(entry) {
   return card;
 }
 
+/** Look up the transport entry for a country name (or undefined) */
+function getTransportInfo(country) {
+  return TRANSPORT_DATA.find((entry) => entry.name === country);
+}
+
+/**
+ * Fill a details-pane box (e.g. the country dialog on Tito's Travel Map)
+ * with a compact public transport summary for one country.
+ * @param {HTMLElement} container
+ * @param {string} country
+ * @param {string} [guideHref] link to the full guide page
+ */
+function renderTransportSummary(container, country, guideHref = 'public-transport.html') {
+  const entry = getTransportInfo(country);
+  const children = [el('strong', null, 'Public transport')];
+
+  if (entry) {
+    const modes = el('ul', 'mode-list');
+    modes.setAttribute('aria-label', 'Available transport');
+    entry.modes.forEach((key) => {
+      const mode = MODES[key];
+      const li = el('li', 'mode-chip', `${mode.icon} ${mode.label}`);
+      li.dataset.mode = key;
+      modes.appendChild(li);
+    });
+    children.push(modes);
+    children.push(el('p', 'transport-highlights', entry.highlights));
+    const tip = el('p', 'transport-tip');
+    tip.appendChild(el('strong', null, 'Tip: '));
+    tip.appendChild(document.createTextNode(entry.tip));
+    children.push(tip);
+  } else {
+    children.push(el('p', 'transport-highlights', 'There is no public transport information for this destination.'));
+  }
+
+  const links = el('div', 'city-links');
+  const maps = el('a', 'city-link', 'Search routes on Google Maps');
+  maps.href = mapsLink(country);
+  maps.target = '_blank';
+  maps.rel = 'noopener noreferrer';
+  links.appendChild(maps);
+  if (entry) {
+    const guide = el('a', 'city-link', 'Open the full transport guide');
+    guide.href = guideHref;
+    links.appendChild(guide);
+  }
+  children.push(links);
+
+  container.replaceChildren(...children);
+}
+
 function initTransportPage(doc = document) {
   const grid = doc.getElementById('countryGrid');
   if (!grid) return;
@@ -372,6 +423,8 @@ if (typeof module !== 'undefined' && module.exports) {
     filterCountries,
     mapsLink,
     renderCard,
+    getTransportInfo,
+    renderTransportSummary,
     initTransportPage,
   };
 }

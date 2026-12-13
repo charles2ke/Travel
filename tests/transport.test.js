@@ -19,6 +19,8 @@ const {
   filterCountries,
   mapsLink,
   renderCard,
+  getTransportInfo,
+  renderTransportSummary,
   initTransportPage,
 } = require('../assets/js/transport.js');
 
@@ -179,7 +181,48 @@ describe('rendering', () => {
   });
 });
 
+describe('details-pane summary (Tito\'s Travel Map)', () => {
+  test('getTransportInfo finds countries by name', () => {
+    expect(getTransportInfo('Japan').region).toBe('Asia');
+    expect(getTransportInfo('Antarctica')).toBeUndefined();
+  });
+
+  test('renders modes, highlights, tip and links for a known country', () => {
+    const box = document.createElement('div');
+    renderTransportSummary(box, 'Japan');
+    expect(box.querySelector('strong').textContent).toBe('Public transport');
+    expect(box.querySelectorAll('.mode-chip')).toHaveLength(getTransportInfo('Japan').modes.length);
+    expect(box.textContent).toContain('Shinkansen');
+    expect(box.querySelector('.transport-tip').textContent).toMatch(/^Tip: /);
+    const hrefs = [...box.querySelectorAll('a')].map((a) => a.getAttribute('href'));
+    expect(hrefs).toEqual([mapsLink('Japan'), 'public-transport.html']);
+  });
+
+  test('falls back gracefully for a destination without data', () => {
+    const box = document.createElement('div');
+    renderTransportSummary(box, 'Antarctica');
+    expect(box.querySelectorAll('.mode-chip')).toHaveLength(0);
+    expect(box.textContent).toContain('no public transport information');
+    expect(box.querySelectorAll('a')).toHaveLength(1);
+  });
+
+  test('replaces previous content when called again', () => {
+    const box = document.createElement('div');
+    renderTransportSummary(box, 'Japan');
+    renderTransportSummary(box, 'Kenya');
+    expect(box.textContent).not.toContain('Shinkansen');
+    expect(box.textContent).toContain('Matatu');
+  });
+});
+
 describe('page wiring', () => {
+  test('travel map loads transport.js and has a transport box in the country dialog', () => {
+    const map = fs.readFileSync(MAP, 'utf-8');
+    expect(map).toContain('<script src="assets/js/transport.js"></script>');
+    expect(map).toMatch(/<dialog id="countryDialog">[\s\S]*id="dialogTransport"[\s\S]*<\/dialog>/);
+    expect(map).toContain('renderCountryTransport(country);');
+  });
+
   test('index.html links to the public transport guide', () => {
     const index = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf-8');
     expect(index).toContain('href="public-transport.html"');

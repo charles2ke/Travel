@@ -334,6 +334,23 @@ dialog::backdrop { background:rgba(20,20,20,.45); }
   opacity:.86;
 }
 
+#dialogTransport .mode-list {
+  list-style:none;
+  display:flex;
+  flex-wrap:wrap;
+  gap:6px;
+  margin:8px 0;
+  padding:0;
+}
+#dialogTransport .mode-chip {
+  border:1px solid var(--line);
+  border-radius:999px;
+  padding:4px 10px;
+  font-size:12px;
+  color:var(--text);
+}
+#dialogTransport p { margin:6px 0; }
+
 .hero-photo-card {
   display:grid;
   grid-template-columns:150px 1fr;
@@ -825,9 +842,11 @@ A few trips to South America or Africa would significantly rebalance your global
     <div class="info-box" id="dialogPlaces">Loading places to visit…</div>
     <div class="info-box" id="dialogCities">Loading popular cities…</div>
     <div class="info-box" id="dialogBestTime">Loading best time to visit…</div>
+    <div class="info-box" id="dialogTransport">Loading public transport…</div>
   </div>
 </dialog>
 
+<script src="assets/js/transport.js"></script>
 <script>
 const visited = {"Europe": ["Austria", "Belgium", "Croatia", "Czechia", "Denmark", "Estonia", "Finland", "France", "Germany", "Greece", "Hungary", "Iceland", "Ireland", "Italy", "Latvia", "Lithuania", "Luxembourg", "Malta", "Netherlands", "Norway", "Poland", "Portugal", "Slovakia", "Spain", "Sweden", "Switzerland", "United Kingdom"], "North America": ["United States"], "Asia": ["Bangladesh", "Bhutan", "India", "Maldives", "Nepal", "Singapore", "Thailand", "Turkey", "United Arab Emirates"]};
 const explore = {"Africa": ["Algeria", "Angola", "Benin", "Botswana", "Burkina Faso", "Burundi", "Cameroon", "Cape Verde", "Central African Republic", "Chad", "Comoros", "Congo", "Democratic Republic of the Congo", "Djibouti", "Egypt", "Equatorial Guinea", "Eritrea", "Eswatini", "Ethiopia", "Gabon", "Gambia", "Ghana", "Guinea", "Guinea-Bissau", "Ivory Coast", "Kenya", "Lesotho", "Liberia", "Libya", "Madagascar", "Malawi", "Mali", "Mauritania", "Mauritius", "Morocco", "Mozambique", "Namibia", "Niger", "Nigeria", "Rwanda", "Sao Tome and Principe", "Senegal", "Seychelles", "Sierra Leone", "Somalia", "South Africa", "South Sudan", "Sudan", "Tanzania", "Togo", "Tunisia", "Uganda", "Zambia", "Zimbabwe"], "Antarctica": ["Antarctica"], "Asia": ["Afghanistan", "Armenia", "Azerbaijan", "Bahrain", "Brunei", "Cambodia", "China", "Cyprus", "Georgia", "Indonesia", "Iran", "Iraq", "Israel", "Japan", "Jordan", "Kazakhstan", "Kuwait", "Kyrgyzstan", "Laos", "Lebanon", "Malaysia", "Mongolia", "Myanmar", "North Korea", "Oman", "Pakistan", "Palestine", "Philippines", "Qatar", "Saudi Arabia", "South Korea", "Sri Lanka", "Syria", "Taiwan", "Tajikistan", "Timor-Leste", "Turkmenistan", "Uzbekistan", "Vietnam", "Yemen"], "Europe": ["Albania", "Belarus", "Bosnia and Herzegovina", "Bulgaria", "Moldova", "Montenegro", "North Macedonia", "Romania", "Serbia", "Slovenia", "Ukraine"], "North America": ["Antigua and Barbuda", "Bahamas", "Barbados", "Belize", "Canada", "Costa Rica", "Cuba", "Dominica", "Dominican Republic", "El Salvador", "Grenada", "Guatemala", "Haiti", "Honduras", "Jamaica", "Mexico", "Nicaragua", "Panama", "Saint Kitts and Nevis", "Saint Lucia", "Saint Vincent and the Grenadines", "Trinidad and Tobago"], "Oceania": ["Australia", "Fiji", "Kiribati", "Marshall Islands", "Micronesia", "Nauru", "New Zealand", "Palau", "Papua New Guinea", "Samoa", "Solomon Islands", "Tonga", "Tuvalu", "Vanuatu"], "South America": ["Argentina", "Bolivia", "Brazil", "Chile", "Colombia", "Ecuador", "Guyana", "Paraguay", "Peru", "Suriname", "Uruguay", "Venezuela"]};
@@ -1716,6 +1735,16 @@ function renderBestTimeToVisit(country) {
   }
 }
 
+function renderCountryTransport(country) {
+  const el = document.getElementById("dialogTransport");
+  if (!el) return;
+  if (typeof renderTransportSummary === "function") {
+    renderTransportSummary(el, country);
+  } else {
+    el.textContent = "Public transport information is unavailable.";
+  }
+}
+
 function openCountryDialog(country) {
   activeDialogCountry = country;
   dialogPlaces.textContent = "Loading places to visit…";
@@ -1750,6 +1779,7 @@ function openCountryDialog(country) {
   loadTopPlaces(country);
   renderPopularCities(country);
   renderBestTimeToVisit(country);
+  renderCountryTransport(country);
   loadCountryCurrency(country);
 }
 
