@@ -89,6 +89,21 @@ describe('filterCountries', () => {
     expect(result.every((c) => c.modes.includes('cable'))).toBe(true);
   });
 
+  test('includes Mauritania and Peru in the trains filter', () => {
+    const names = filterCountries(TRANSPORT_DATA, { mode: 'rail' }).map((c) => c.name);
+    expect(names).toEqual(expect.arrayContaining(['Mauritania', 'Peru']));
+  });
+
+  test('describes Nauru bus availability and Seychelles visitor cards', () => {
+    const nauru = TRANSPORT_DATA.find((c) => c.name === 'Nauru');
+    expect(nauru.modes).toContain('bus');
+    expect(nauru.highlights).toMatch(/limited bus service/i);
+    expect(nauru.tip).toMatch(/check bus availability/i);
+    const seychelles = TRANSPORT_DATA.find((c) => c.name === 'Seychelles');
+    expect(seychelles.tip).toMatch(/visitor travel card before boarding/i);
+    expect(seychelles.tip).toMatch(/tap it on the bus reader/i);
+  });
+
   test('searches country names case- and accent-insensitively', () => {
     expect(filterCountries(TRANSPORT_DATA, { query: 'JAPAN' }).map((c) => c.name)).toEqual(['Japan']);
     expect(filterCountries(TRANSPORT_DATA, { query: 'sao tome' }).map((c) => c.name))
@@ -97,6 +112,16 @@ describe('filterCountries', () => {
 
   test('searches the highlights text', () => {
     expect(filterCountries(TRANSPORT_DATA, { query: 'shinkansen' }).map((c) => c.name)).toEqual(['Japan']);
+  });
+
+  test('searches mode keys and displayed labels', () => {
+    const names = filterCountries(TRANSPORT_DATA, { query: 'metro' }).map((c) => c.name);
+    expect(names).toEqual(expect.arrayContaining(['Japan', 'South Korea']));
+    Object.entries(MODES).forEach(([key, { label }]) => {
+      const entry = { name: 'Example', region: 'Europe', modes: [key], highlights: 'Example' };
+      expect(filterCountries([entry], { query: key })).toEqual([entry]);
+      expect(filterCountries([entry], { query: label })).toEqual([entry]);
+    });
   });
 
   test('combines filters', () => {

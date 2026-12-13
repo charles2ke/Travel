@@ -67,7 +67,7 @@ const TRANSPORT_DATA = [
   c('Madagascar', 'Africa', 'rail bus minibus moto', 'Taxi-brousse bush taxis, taxi-be minibuses in Antananarivo, the FCE train (Fianarantsoa–Manakara), pousse-pousse rickshaws.', 'Taxi-brousse journeys are long; premium operators offer more comfort.'),
   c('Malawi', 'Africa', 'bus minibus ferry', 'Minibuses, intercity coaches, MV Ilala ferry on Lake Malawi.', 'Lake ferry schedules are irregular; confirm sailings locally.'),
   c('Mali', 'Africa', 'bus minibus ferry', 'Sotrama green minibuses in Bamako, intercity buses, seasonal Niger River boats.', ADVISORY),
-  c('Mauritania', 'Africa', 'bus minibus', 'Shared taxis and intercity buses; the iron-ore train carries some passengers.', ADVISORY),
+  c('Mauritania', 'Africa', 'rail bus minibus', 'Shared taxis and intercity buses; the iron-ore train carries some passengers.', ADVISORY),
   c('Mauritius', 'Africa', 'tram bus', 'Metro Express light rail (Port Louis–Curepipe area) and an island-wide bus network.', 'Buses stop running fairly early in the evening; plan late trips by taxi.'),
   c('Morocco', 'Africa', 'tram rail bus minibus', 'ONCF trains including Al Boraq high-speed (Tangier–Casablanca), trams in Casablanca and Rabat-Salé, CTM and Supratours coaches, petit and grand taxis.', 'Insist petit taxis use the meter; book trains on the ONCF app.'),
   c('Mozambique', 'Africa', 'rail bus minibus ferry', 'Chapa minibuses, intercity buses, limited CFM passenger trains, boats to coastal islands.', 'Long-distance buses often depart before dawn.'),
@@ -77,7 +77,7 @@ const TRANSPORT_DATA = [
   c('Rwanda', 'Africa', 'bus minibus moto', 'Kigali city buses paid with Tap&Go cards, intercity coaches, moto-taxis.', 'Moto-taxi drivers carry a passenger helmet — wear it.'),
   c('Sao Tome and Principe', 'Africa', 'minibus', 'Shared taxis and minibuses on São Tomé; flights or boats to Príncipe.', 'Shared taxis leave from the central market in São Tomé city.'),
   c('Senegal', 'Africa', 'rail bus minibus ferry', 'Dakar TER commuter rail, Dakar BRT, Dakar Dem Dikk buses, sept-place shared taxis, ferries to Gorée Island and Ziguinchor.', 'The TER is the fastest way between central Dakar and Diamniadio.'),
-  c('Seychelles', 'Africa', 'bus ferry', 'SPTC buses on Mahé and Praslin, inter-island ferries between Mahé, Praslin and La Digue.', 'Pay the bus fare to the driver; ferries should be booked ahead in high season.'),
+  c('Seychelles', 'Africa', 'bus ferry', 'SPTC buses on Mahé and Praslin, inter-island ferries between Mahé, Praslin and La Digue.', 'Obtain an SPTC visitor travel card before boarding and tap it on the bus reader; book ferries ahead in high season.'),
   c('Sierra Leone', 'Africa', 'bus minibus ferry moto', 'Poda-poda minibuses, keke tricycles, okada motorbikes, water taxis and ferry between Freetown and Lungi airport.', 'Book the airport water taxi in advance for late arrivals.'),
   c('Somalia', 'Africa', 'bus minibus', 'Minibuses and shared taxis in cities.', ADVISORY),
   c('South Africa', 'Africa', 'rail bus minibus', 'Gautrain (Johannesburg–Pretoria–OR Tambo), MyCiTi BRT in Cape Town, Rea Vaya BRT in Johannesburg, Metrorail, minibus taxis, intercity coaches.', 'Ride-hailing apps are a safe option at night; buy a Gautrain card at stations.'),
@@ -233,7 +233,7 @@ const TRANSPORT_DATA = [
   c('Kiribati', 'Oceania', 'minibus ferry', 'Minibuses along South Tarawa\'s main road, boats to outer islands.', 'Flag down minibuses anywhere along the road.'),
   c('Marshall Islands', 'Oceania', 'minibus ferry', 'Shared taxis along the main road in Majuro, boats to outer atolls.', 'Shared taxis are cheap and plentiful in Majuro.'),
   c('Micronesia', 'Oceania', 'minibus ferry', 'Taxis are the main local transport on each island; boats link islands within each state.', 'Inter-state travel is mostly by air.'),
-  c('Nauru', 'Oceania', 'bus', 'No formal public transport network; the ring road can be covered by taxi or hired car.', 'Arrange transport through your accommodation.'),
+  c('Nauru', 'Oceania', 'bus', 'Limited bus service is reported; the ring road can also be covered by taxi or hired car.', 'Check bus availability locally and arrange transport through your accommodation.'),
   c('New Zealand', 'Oceania', 'rail bus ferry cable', 'Auckland trains, buses and ferries, Wellington Metlink trains and Cable Car, InterCity coaches, scenic KiwiRail trains, Cook Strait ferries.', 'Use contactless or an AT HOP card in Auckland; book Interislander/Bluebridge ferries ahead.'),
   c('Palau', 'Oceania', 'ferry', 'Taxis and hired cars on Koror and Babeldaob; boats to the Rock Islands.', 'There is no regular public bus network; arrange transfers with hotels or tour operators.'),
   c('Papua New Guinea', 'Oceania', 'bus minibus ferry', 'PMV (public motor vehicle) minibuses and trucks, coastal boats; flights connect most regions.', ADVISORY),
@@ -264,7 +264,8 @@ function filterCountries(data, { query = '', region = 'All', mode = 'All' } = {}
     if (region !== 'All' && entry.region !== region) return false;
     if (mode !== 'All' && !entry.modes.includes(mode)) return false;
     if (!q) return true;
-    return normalise(`${entry.name} ${entry.highlights}`).includes(q);
+    const modes = entry.modes.map((key) => `${key} ${MODES[key].label}`).join(' ');
+    return normalise(`${entry.name} ${entry.highlights} ${modes}`).includes(q);
   });
 }
 
