@@ -58,6 +58,12 @@ describe('transport data', () => {
     );
   });
 
+  test('marks Ivory Coast passenger rail to Ouagadougou as suspended', () => {
+    const ivoryCoast = TRANSPORT_DATA.find((c) => c.name === 'Ivory Coast');
+    expect(ivoryCoast.modes).not.toContain('rail');
+    expect(ivoryCoast.highlights).toMatch(/Sitarail passenger service to Ouagadougou is suspended/i);
+  });
+
   test('has no duplicate countries', () => {
     const names = TRANSPORT_DATA.map((c) => c.name);
     expect(new Set(names).size).toBe(names.length);

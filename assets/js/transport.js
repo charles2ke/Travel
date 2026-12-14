@@ -59,7 +59,7 @@ const TRANSPORT_DATA = [
   c('Ghana', 'Africa', 'rail bus minibus', 'Trotro minibuses, STC and VIP intercity coaches, Metro Mass Transit buses, limited passenger rail.', 'Ride-hailing apps (Uber, Bolt) are widely used in Accra and Kumasi.'),
   c('Guinea', 'Africa', 'bus minibus moto', 'Shared taxis, minibuses and moto-taxis in Conakry; bush taxis between towns.', 'Bush taxis leave when full; travel early in the day.'),
   c('Guinea-Bissau', 'Africa', 'minibus ferry', 'Toca-toca minibuses in Bissau, shared taxis between towns, boats to the Bijagós Islands.', 'Boats to the Bijagós run on limited schedules; plan around tides.'),
-  c('Ivory Coast', 'Africa', 'rail bus minibus ferry', 'SOTRA buses and water buses in Abidjan, gbaka minibuses, woro-woro shared taxis, Sitarail train to Ouagadougou.', 'Water buses across the Ébrié Lagoon avoid Abidjan\'s road traffic.'),
+  c('Ivory Coast', 'Africa', 'bus minibus ferry', 'SOTRA buses and water buses in Abidjan, gbaka minibuses, woro-woro shared taxis; Sitarail passenger service to Ouagadougou is suspended.', 'Water buses across the Ébrié Lagoon avoid Abidjan\'s road traffic.'),
   c('Kenya', 'Africa', 'rail bus minibus ferry moto', 'Matatu minibuses, Madaraka Express SGR trains (Nairobi–Mombasa), Nairobi commuter rail, long-distance buses, boda-boda moto-taxis.', 'M-Pesa mobile money is widely used; book SGR tickets online in advance.'),
   c('Lesotho', 'Africa', 'bus minibus', 'Minibus taxis and buses from Maseru, shared "4+1" taxis in town.', 'Mountain roads are slow; start long journeys early.'),
   c('Liberia', 'Africa', 'bus minibus moto', 'Shared taxis, keh-keh tricycles and motorbike taxis in Monrovia, buses between towns.', 'Agree on fares before boarding and avoid travelling after dark.'),
