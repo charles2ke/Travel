@@ -64,6 +64,12 @@ describe('transport data', () => {
     expect(ivoryCoast.highlights).toMatch(/Sitarail passenger service to Ouagadougou is suspended/i);
   });
 
+  test('does not recommend discontinued Careem ride-hailing in Pakistan', () => {
+    const pakistan = TRANSPORT_DATA.find((c) => c.name === 'Pakistan');
+    expect(pakistan.tip).not.toMatch(/Careem/i);
+    expect(pakistan.tip).toMatch(/inDrive/i);
+  });
+
   test('has no duplicate countries', () => {
     const names = TRANSPORT_DATA.map((c) => c.name);
     expect(new Set(names).size).toBe(names.length);

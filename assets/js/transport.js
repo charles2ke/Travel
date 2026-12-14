@@ -121,7 +121,7 @@ const TRANSPORT_DATA = [
   c('Nepal', 'Asia', 'bus minibus moto', 'Buses, microbuses and electric tempos; tourist coaches between Kathmandu, Pokhara and Chitwan.', 'Tourist buses are more comfortable than local buses on long routes.'),
   c('North Korea', 'Asia', 'metro tram rail bus', 'Pyongyang Metro, trams and trolleybuses; travel is only possible on state-approved guided tours.', ADVISORY),
   c('Oman', 'Asia', 'bus', 'Mwasalat city buses in Muscat and intercity buses; no railway.', 'Many visitors rent a car; use metered or app taxis (e.g. OTaxi).'),
-  c('Pakistan', 'Asia', 'metro rail bus moto', 'Lahore Orange Line metro train, Metrobus BRT in Lahore, Islamabad–Rawalpindi and Multan, Peshawar BRT, Karachi Green Line, Pakistan Railways, intercity coaches.', 'Use ride-hailing apps (Careem, inDrive) for city trips.'),
+  c('Pakistan', 'Asia', 'metro rail bus moto', 'Lahore Orange Line metro train, Metrobus BRT in Lahore, Islamabad–Rawalpindi and Multan, Peshawar BRT, Karachi Green Line, Pakistan Railways, intercity coaches.', 'Use ride-hailing apps (inDrive) for city trips.'),
   c('Palestine', 'Asia', 'bus minibus', 'Shared service taxis and buses between towns; checkpoints can delay journeys.', ADVISORY),
   c('Philippines', 'Asia', 'tram bus minibus ferry moto', 'Manila LRT-1, LRT-2 and MRT-3, jeepneys, buses, tricycles and inter-island ferries.', 'Get a beep card for Manila rail; Grab is reliable for cars.'),
   c('Qatar', 'Asia', 'metro tram bus', 'Doha Metro (Red, Gold and Green lines), Lusail Tram, Karwa buses.', 'Buy a Travel Card for the metro; Karwa taxis and ride-hailing cover gaps.'),
