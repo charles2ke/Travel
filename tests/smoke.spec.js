@@ -24,6 +24,11 @@
  *   - With reduced motion the stats are final at once and nothing animates
  *   - Sections below the fold fade in when scrolled into view
  *   - Theme toggle switches dark mode off and on
+ *   - Country details pane shows public transport info
+ *
+ * Public-transport guide checks:
+ *   - Every country card renders and the result count matches
+ *   - Search, region and transport-type filters narrow the list
  *
  * Screenshots are taken with reduced motion emulated so they show the settled
  * page rather than half-finished entrance animations.
@@ -60,6 +65,11 @@ const PAGES = [
     url:   '/titos_travel_map_progress_with_cities.html',
     name:  'travel-map',
     title: "Tito's Travel Map",
+  },
+  {
+    url:   '/public-transport.html',
+    name:  'public-transport',
+    title: 'Public Transport Guide',
   },
 ];
 
@@ -363,6 +373,27 @@ test.describe('travel-map — structural checks', () => {
     await expect.poll(() => section.evaluate((el) => getComputedStyle(el).opacity)).toBe('1');
   });
 
+  test('country details pane shows public transport info', async ({ page }, testInfo) => {
+    await page.locator('#countrySearch').fill('Japan');
+    await page.locator('#countrySearchForm').evaluate((form) => form.requestSubmit());
+    const box = page.locator('#countryDialog #dialogTransport');
+    await expect(page.locator('#countryDialog')).toBeVisible();
+    await expect(page.locator('#dialogCountry')).toHaveText('Japan');
+    await expect(box).toContainText('Public transport');
+    await expect(box).toContainText('Shinkansen');
+    expect(await box.locator('.mode-chip').count()).toBeGreaterThan(0);
+    await expect(box.locator('a[href="public-transport.html"]')).toBeVisible();
+
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await box.scrollIntoViewIfNeeded();
+    const screenshotPath = path.join(
+      SCREENSHOTS_DIR,
+      `travel-map-transport-${viewportLabel(testInfo)}.png`
+    );
+    await page.screenshot({ path: screenshotPath });
+    expect(fs.existsSync(screenshotPath)).toBe(true);
+  });
+
   test('theme toggle switches dark mode off and on', async ({ page }) => {
     const body = page.locator('body');
     await expect(body).toHaveClass(/\bdark\b/);
@@ -370,5 +401,62 @@ test.describe('travel-map — structural checks', () => {
     await expect(body).not.toHaveClass(/\bdark\b/);
     await page.locator('#darkModeToggle').click();
     await expect(body).toHaveClass(/\bdark\b/);
+  });
+});
+
+// ─────────────────────────────────────────────────────────────────────────────
+// Public-transport guide smoke tests
+// ─────────────────────────────────────────────────────────────────────────────
+test.describe('public-transport — structural checks', () => {
+  const URL = '/public-transport.html';
+
+  test.beforeEach(async ({ page }) => {
+    await blockExternalRequests(page);
+    await page.goto(URL, { waitUntil: 'domcontentloaded' });
+  });
+
+  test('renders a card for every country', async ({ page }) => {
+    const cards = page.locator('.country-card');
+    expect(await cards.count()).toBeGreaterThanOrEqual(195);
+    const count = await cards.count();
+    await expect(page.locator('#resultCount')).toHaveText(`${count} of ${count} countries`);
+  });
+
+  test('search narrows the list to matching countries', async ({ page }) => {
+    await page.locator('#countrySearch').fill('japan');
+    await expect(page.locator('.country-card')).toHaveCount(1);
+    await expect(page.locator('.country-card .country-name')).toHaveText('Japan');
+  });
+
+  test('region and transport filters combine', async ({ page }) => {
+    await page.locator('#regionFilter').selectOption('South America');
+    await page.locator('#modeFilter').selectOption('cable');
+    const names = await page.locator('.country-card .country-name').allTextContents();
+    expect(names).toEqual(expect.arrayContaining(['Bolivia', 'Colombia']));
+    const regions = await page.locator('.country-card .region-tag').allTextContents();
+    expect(new Set(regions)).toEqual(new Set(['South America']));
+  });
+
+  test('shows an empty state when nothing matches', async ({ page }) => {
+    await page.locator('#countrySearch').fill('zzzz');
+    await expect(page.locator('.country-card')).toHaveCount(0);
+    await expect(page.locator('#emptyState')).toBeVisible();
+  });
+
+  test('home page links to the guide', async ({ page }) => {
+    await page.goto('/', { waitUntil: 'domcontentloaded' });
+    await page.locator('a[href="public-transport.html"]').click();
+    await expect(page).toHaveTitle('Public Transport Guide');
+  });
+
+  test('screenshot — filtered guide', async ({ page }, testInfo) => {
+    await page.locator('#countrySearch').fill('rail');
+    await page.locator('#regionFilter').selectOption('Europe');
+    const screenshotPath = path.join(
+      SCREENSHOTS_DIR,
+      `public-transport-filtered-${viewportLabel(testInfo)}.png`
+    );
+    await page.screenshot({ path: screenshotPath });
+    expect(fs.existsSync(screenshotPath)).toBe(true);
   });
 });
