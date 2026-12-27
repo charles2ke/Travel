@@ -78,7 +78,7 @@ jobs:
           mkdir -p _site
           cp ./*.html _site/
           cp -r assets _site/
-          cp README.md LICENSE _site/
+          cp README.md CONTRIBUTING.md SECURITY.md LICENSE _site/
 
       - name: Upload Pages artifact
         uses: actions/upload-pages-artifact@v3
