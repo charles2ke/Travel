@@ -157,7 +157,6 @@ ${smokeTests.map(f => `- **Smoke tests** (Playwright): \`tests/${f}\` — Deskto
 |---|---|---|
 | Auto Create PR | push to non-\`main\` branches | Opens a draft PR to \`main\` if one doesn't already exist |
 | CI | push / PR (all branches) | Runs lint, npm audit, Jest, Playwright and packages the site |
-| CodeQL | PR / push to \`main\` / weekly | Scans JavaScript for security issues (requires repository support) |
 | Deploy to GitHub Pages | successful CI on \`main\`, or manual dispatch | Publishes static files to Pages |
 | Update README | push to \`main\` | Regenerates this file from the current codebase |
 
@@ -172,6 +171,8 @@ for release steps and [SECURITY.md](SECURITY.md) for reporting vulnerabilities.
 - Dependencies are locked with \`npm ci\`, audited in CI at high severity and
   updated by Dependabot. Moderate development-tool findings can remain; review
   \`npm audit\` and remove compatibility overrides when upstream fixes permit.
+- GitHub's repository-managed CodeQL default setup scans the project; repository
+  administrators should monitor its alerts and keep the setup enabled.
 - Tests cover core interactions; the coverage report is a CI artifact. The
   offline browser tests do not validate third-party services or the live map.
 - Authentication/authorization, server-side input validation, structured server
