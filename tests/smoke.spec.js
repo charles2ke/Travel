@@ -119,18 +119,14 @@ for (const pg of PAGES) {
       expect(realErrors).toHaveLength(0);
     });
 
-    test(`full-page screenshot — desktop [${pg.name}]`, async ({ page }, testInfo) => {
-      // Only run the screenshot on Desktop Chrome to avoid duplicates from
-      // the generic describe block; per-viewport screenshots are in the
-      // itinerary-specific describe blocks below.
-      if (testInfo.project.name !== 'Desktop Chrome') test.skip();
+    test(`full-page screenshot [${pg.name}]`, async ({ page }, testInfo) => {
       await page.emulateMedia({ reducedMotion: 'reduce' });
       await page.reload({ waitUntil: 'domcontentloaded' });
       const screenshotPath = path.join(
         SCREENSHOTS_DIR,
-        `${pg.name}-desktop-full.png`
+        `${pg.name}-${viewportLabel(testInfo)}-full.png`
       );
-      await page.screenshot({ path: screenshotPath, fullPage: true });
+      await page.screenshot({ path: screenshotPath, fullPage: true, scale: 'css' });
       expect(fs.existsSync(screenshotPath)).toBe(true);
     });
   });
@@ -149,7 +145,7 @@ for (const pg of PAGES) {
 
       const vp = viewportLabel(testInfo);
       const screenshotPath = path.join(SCREENSHOTS_DIR, `${pg.name}-${vp}.png`);
-      await page.screenshot({ path: screenshotPath, fullPage: true });
+      await page.screenshot({ path: screenshotPath, fullPage: true, scale: 'css' });
       expect(fs.existsSync(screenshotPath)).toBe(true);
     });
   });
@@ -276,15 +272,14 @@ test.describe('itinerary — structural checks', () => {
     });
   }
 
-  // ── Per-section screenshots (Desktop Chrome only to keep artifact count sane)
+  // ── Per-section screenshots
   for (const sectionId of ['overview', 'arrival', 'connectivity', 'itinerary', 'packing', 'budget']) {
     test(`screenshot — section #${sectionId}`, async ({ page }, testInfo) => {
-      if (testInfo.project.name !== 'Desktop Chrome') test.skip();
       await page.locator(`#${sectionId}`).scrollIntoViewIfNeeded();
       await page.waitForTimeout(200);
       const screenshotPath = path.join(
         SCREENSHOTS_DIR,
-        `itinerary-section-${sectionId}.png`
+        `itinerary-section-${sectionId}-${viewportLabel(testInfo)}.png`
       );
       await page.screenshot({ path: screenshotPath });
       expect(fs.existsSync(screenshotPath)).toBe(true);

@@ -32,7 +32,7 @@ jobs:
       - name: Set up Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: "20"
+          node-version: ">=24.15.0 <25"
           cache: "npm"
 
       - name: Install dependencies
@@ -78,7 +78,7 @@ jobs:
           mkdir -p _site
           cp ./*.html _site/
           cp -r assets _site/
-          cp README.md LICENSE _site/
+          cp README.md CONTRIBUTING.md SECURITY.md LICENSE _site/
 
       - name: Upload Pages artifact
         uses: actions/upload-pages-artifact@v3

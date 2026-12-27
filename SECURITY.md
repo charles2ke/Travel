@@ -1,21 +1,16 @@
 # Security Policy
 
-## Supported Versions
+Security fixes are applied to the latest version on the default branch.
 
-Use this section to tell people about which versions of your project are
-currently being supported with security updates.
+## Reporting a vulnerability
 
-| Version | Supported          |
-| ------- | ------------------ |
-| 5.1.x   | :white_check_mark: |
-| 5.0.x   | :x:                |
-| 4.0.x   | :white_check_mark: |
-| < 4.0   | :x:                |
+Please do not disclose security issues in a public issue. Use
+[GitHub private vulnerability reporting](https://github.com/charles2ke/Travel/security/advisories/new)
+if enabled, or contact the repository owner privately through GitHub. Include
+the affected page, reproduction steps and impact, without sharing secrets.
+The maintainer will review reports as availability permits.
 
-## Reporting a Vulnerability
-
-Use this section to tell people how to report a vulnerability.
-
-Tell them where to go, how often they can expect to get an update on a
-reported vulnerability, what to expect if the vulnerability is accepted or
-declined, etc.
+The site is public and contains no server-side secret store. Never commit
+credentials; revoke and rotate any exposed credential immediately. Repository
+administrators should enable secret scanning and push protection and check
+repository history for prior exposures.
