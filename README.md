@@ -35,10 +35,21 @@ Tito & Kanika US East Coast trip itinerary.
 
 ## Getting started
 
+Use Node.js 24.15 or later in the Node 24 release line.
+
 ```bash
-npm install
+npm ci
+npx playwright install chromium
 npm run serve   # opens http://localhost:1985
 ```
+
+## Architecture and configuration
+
+This is a static HTML, CSS and browser JavaScript site, published on GitHub
+Pages. There is no application server, database, authentication or runtime
+environment-variable configuration. The map and some page assets depend on
+third-party services; browser smoke tests deliberately block external requests.
+Never put credentials in the site: all published files are public.
 
 ## Scripts
 
@@ -49,6 +60,7 @@ npm run serve   # opens http://localhost:1985
 | `npm run test:all` | Run all tests (Jest + Playwright) |
 | `npm run package` | Package site files into site-package.zip |
 | `npm run serve` | Serve pages locally at http://localhost:1985 |
+| `npm run lint` | Lint JavaScript source, tests and tooling |
 
 ## Testing
 
@@ -62,11 +74,35 @@ npm run serve   # opens http://localhost:1985
 | Workflow | Trigger | Description |
 |---|---|---|
 | Auto Create PR | push to non-`main` branches | Opens a draft PR to `main` if one doesn't already exist |
-| CI | push / PR (all branches) | Runs Jest unit tests + Playwright smoke tests + packages site artifact |
-| Deploy to GitHub Pages | push to `main` (tests must pass) | Runs unit tests, then deploys to GitHub Pages only on success |
+| CI | push / PR (all branches) | Runs lint, npm audit, Jest, Playwright and packages the site |
+| CodeQL | PR / push to `main` / weekly | Scans JavaScript for security issues (requires repository support) |
+| Deploy to GitHub Pages | successful CI on `main`, or manual dispatch | Publishes static files to Pages |
 | Update README | push to `main` | Regenerates this file from the current codebase |
 
-> **Deployment gate:** the `Deploy to GitHub Pages` workflow runs unit tests as a required first job. The deployment step is skipped if tests fail, ensuring broken code is never published to the live site.
+Automatic deployments use the exact commit from a successful CI run. Manual
+deployments run unit tests only; use the normal PR and CI process for releases.
+To preview changes, run the local server; no separate hosted staging environment
+is configured. GitHub Pages hosts production. See [CONTRIBUTING.md](CONTRIBUTING.md)
+for release steps and [SECURITY.md](SECURITY.md) for reporting vulnerabilities.
+
+## Readiness and operational limits
+
+- Dependencies are locked with `npm ci`, audited in CI at high severity and
+  updated by Dependabot. Moderate development-tool findings can remain; review
+  `npm audit` and remove compatibility overrides when upstream fixes permit.
+- Tests cover core interactions; the coverage report is a CI artifact. The
+  offline browser tests do not validate third-party services or the live map.
+- Authentication/authorization, server-side input validation, structured server
+  logs, metrics, health checks, error tracking, server timeouts, retries and
+  graceful shutdown are N/A: this repository has no application backend. Browser
+  inputs still need safe handling, and availability/monitoring are responsibilities
+  of the hosting and external-service operators.
+- No application secrets or environment variables are required. Repository
+  administrators should enable secret scanning and push protection, review
+  historical commits and configure branch protection; these settings and a clean
+  history cannot be verified solely from this repository.
+- A load test and hosted staging environment are not configured. Assess these
+  with the hosting provider before relying on the site for production traffic.
 
 ---
 
