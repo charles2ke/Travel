@@ -287,7 +287,7 @@ function renderBookings(trip) {
   <p class="muted screen-only">Booking references you type here stay in this browser and appear on your printout. They are never uploaded or included in shared links or calendar files.</p>
   <div class="table-wrap"><table><thead><tr><th scope="col">Booking</th><th scope="col">Dates</th><th scope="col">Details</th><th scope="col">Reference</th></tr></thead><tbody>
 ${trip.bookings.map((b) => `<tr id="booking-${b.id}"><td>${model.BOOKING_TYPES[b.type]} ${e(b.title)}</td><td>${shortDate(b.date)}${b.time ? ` ${b.time}` : ''}${
-    b.endDate ? ` – ${shortDate(b.endDate)}` : ''}</td><td>${b.note ? e(b.note) : ''}</td><td><input class="booking-ref" type="text" data-booking="${b.id}" value="${e(b.reference || '')}" autocomplete="off" aria-label="Reference for ${e(b.title)}"></td></tr>`).join('\n')}
+    b.endDate ? ` – ${shortDate(b.endDate)}` : ''}</td><td>${b.note ? e(b.note) : ''}</td><td><input class="booking-ref" type="text" data-booking="${b.id}" placeholder="Booking reference" value="${e(b.reference || '')}" autocomplete="off" aria-label="Reference for ${e(b.title)}"></td></tr>`).join('\n')}
 </tbody></table></div>
 </section>`;
 }

@@ -14,9 +14,15 @@ test.beforeEach(async ({ context }) => {
   await context.route(/^https?:\/\/(?!localhost)/, (route) => route.abort());
 });
 
-for (const url of ['/', TRIP, '/travel-stats.html', '/weekend-from-dublin.html']) {
+for (const [url, title] of [
+  ['/', 'Tito Travel Pages'],
+  [TRIP, 'US East Coast 2026 — Trip plan'],
+  ['/travel-stats.html', 'Travel Statistics'],
+  ['/weekend-from-dublin.html', 'Weekend from Dublin'],
+]) {
   test(`${url} has landmarks and fits the screen`, async ({ page }) => {
     await page.goto(url);
+    await expect(page).toHaveTitle(title);
     await expect(page.getByRole('main')).toHaveCount(1);
     await expect(page.locator('h1')).toHaveCount(1);
     expect(await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)).toBeLessThanOrEqual(0);
