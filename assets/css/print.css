@@ -1,0 +1,26 @@
+/* Itinerary printout and "save as PDF"; loaded with media="print". */
+@page{margin:14mm}
+:root,body.dark{--bg:#fff;--card:#fff;--muted-card:#fff;--text:#000;--muted:#333;--line:#999;--accent:#000;--shadow:none}
+html{color-scheme:light}
+details::details-content{content-visibility:visible;height:auto}
+body{padding:0;background:#fff;color:#000;font-size:11pt;line-height:1.4}
+.topbar,.fab-container,.fab-top,.photo-modal,.cta-row,.map-links,.screen-only,.day-actions,.weather-box,.image-card,.time-row-3,.countdown-wrap,.helper-row,.trip-status-main,.packing-shortcut,.chevron,.pack-chevron,.day-summary-right{display:none!important}
+.container{width:100%;max-width:none}
+.card,.mini,.trip-status,.trip-mini,main > section.card{box-shadow:none;background:none}
+.hero,.day-layout,.cards-2,.cards-3{display:block}
+.card{border-radius:0;border:0;border-top:1px solid #999}
+main > section.card,.hero-main,.hero-side,.section-card,.day-card{padding:10pt 0;margin:0}
+section{padding:6pt 0}
+h1{font-size:22pt}
+h2,h3,h4,.section-head,.eyebrow{break-after:avoid}
+main h2,.day-card h3{font-size:15pt}
+.trip-day,.day-section,.stop,.legs li,.mini,.map-figure,tr,.highlight{break-inside:avoid}
+.day-columns{display:grid;grid-template-columns:1fr 1fr;gap:14pt}
+.stop{padding:2pt 0}
+.stop-number,body.dark .stop-number{width:20px;height:20px;border:1px solid #000;background:#fff;color:#000;font-size:9pt}
+.day-map{max-height:55mm;border-radius:0}
+.day-map rect{fill:#fff;stroke:#000}
+.day-map text,body.dark .day-map text{fill:#000}
+table{border-radius:0}
+th,td{padding:4pt 6pt;font-size:10pt}
+.booking-ref{padding:0;border:0;border-bottom:1px solid #999;border-radius:0;background:none}

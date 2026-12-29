@@ -1,0 +1,18 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Tito Travel//Trip library//EN
+CALSCALE:GREGORIAN
+X-WR-CALNAME:US East Coast 2026 – day 7
+BEGIN:VEVENT
+UID:us-east-coast-2026-day-7@travel
+DTSTAMP:20260523T000000Z
+DTSTART;VALUE=DATE:20260529
+DTEND;VALUE=DATE:20260530
+TRANSP:TRANSPARENT
+SUMMARY:Day 7: Freedom Trail + Harvard
+LOCATION:Boston
+DESCRIPTION:Boston gives the trip breathing room after NYC and DC.\n1. Bost
+ on Common\n2. Follow the Freedom Trail\n3. Harvard in Cambridge\n4. Seafoo
+ d dinner at Row 34
+END:VEVENT
+END:VCALENDAR

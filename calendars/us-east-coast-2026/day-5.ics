@@ -1,0 +1,18 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Tito Travel//Trip library//EN
+CALSCALE:GREGORIAN
+X-WR-CALNAME:US East Coast 2026 – day 5
+BEGIN:VEVENT
+UID:us-east-coast-2026-day-5@travel
+DTSTAMP:20260523T000000Z
+DTSTART;VALUE=DATE:20260527
+DTEND;VALUE=DATE:20260528
+TRANSP:TRANSPARENT
+SUMMARY:Day 5: National Mall monuments
+LOCATION:Washington DC
+DESCRIPTION:Easy walking day. The monuments work best at a slower pace.\n1.
+  Washington Monument\n2. World War II Memorial\n3. Lincoln Memorial\n4. Di
+ nner at Old Ebbitt Grill
+END:VEVENT
+END:VCALENDAR

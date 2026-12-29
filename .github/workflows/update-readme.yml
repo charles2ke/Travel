@@ -24,6 +24,9 @@ jobs:
         with:
           node-version: "24"
 
+      - name: Build site
+        run: npm run build
+
       - name: Generate README
         run: node .github/scripts/update-readme.js
 
@@ -31,5 +34,5 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
-          git add README.md
-          git diff --staged --quiet || git commit -m "docs: auto-update README [skip ci]" && git push
+          git add README.md index.html travel-stats.html weekend-from-dublin.html trips calendars search-index.json sitemap.xml sw-manifest.js
+          git diff --staged --quiet || git commit -m "docs: auto-update README and generated pages [skip ci]" && git push

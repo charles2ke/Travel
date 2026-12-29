@@ -1,0 +1,11 @@
+# Calendar files need CRLF line endings (RFC 5545).
+*.ics -text
+
+# Output of npm run build
+trips/** linguist-generated
+calendars/** linguist-generated
+search-index.json linguist-generated
+sitemap.xml linguist-generated
+sw-manifest.js linguist-generated
+travel-stats.html linguist-generated
+weekend-from-dublin.html linguist-generated

@@ -1,0 +1,39 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Tito Travel//Trip library//EN
+CALSCALE:GREGORIAN
+X-WR-CALNAME:US East Coast 2026 – day 4
+BEGIN:VEVENT
+UID:us-east-coast-2026-day-4@travel
+DTSTAMP:20260523T000000Z
+DTSTART;VALUE=DATE:20260526
+DTEND;VALUE=DATE:20260527
+TRANSP:TRANSPARENT
+SUMMARY:Day 4: Birthday
+LOCATION:NYC → Washington DC
+DESCRIPTION:The afternoon train leaves good time for dinner in Georgetown.\
+ n1. Birthday brunch at Balthazar\n2. Walk the High Line\n3. Penn Station\n
+ 4. Union Station\n5. Check in and freshen up\n6. Birthday dinner at Filome
+ na Ristorante
+END:VEVENT
+BEGIN:VEVENT
+UID:us-east-coast-2026-day-4-leg-2@travel
+DTSTAMP:20260523T000000Z
+DTSTART:20260526T190000Z
+DTEND:20260526T223000Z
+SUMMARY:Train Penn Station (NYC) → Union Station (Washington DC)
+LOCATION:Penn Station (NYC)
+DESCRIPTION:Amtrak. Expected arrival about 18:00–18:30\; the later time i
+ s used here.
+END:VEVENT
+BEGIN:VEVENT
+UID:us-east-coast-2026-booking-hotel-dc@travel
+DTSTAMP:20260523T000000Z
+DTSTART;VALUE=DATE:20260526
+DTEND;VALUE=DATE:20260528
+TRANSP:TRANSPARENT
+SUMMARY:Windsor Inn Hotel
+LOCATION:Windsor Inn Hotel Washington DC
+DESCRIPTION:Check-in 16:00 · Check-out 11:00
+END:VEVENT
+END:VCALENDAR

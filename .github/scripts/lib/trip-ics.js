@@ -1,0 +1,103 @@
+'use strict';
+
+/** iCalendar (RFC 5545) export. Timed events are written in UTC so no VTIMEZONE is needed. */
+
+const { addDays, legTimes, zonedToUtc } = require('./trip-model');
+
+const escapeText = (value) => String(value)
+  .replace(/\\/g, '\\\\').replace(/;/g, '\\;').replace(/,/g, '\\,').replace(/\r?\n/g, '\\n');
+
+/** Fold to 75 octets per line without splitting a multi-byte character. */
+function fold(line) {
+  const out = [];
+  let current = '';
+  let bytes = 0;
+  for (const char of line) {
+    const size = Buffer.byteLength(char);
+    if (bytes + size > 75) {
+      out.push(current);
+      current = ' ';
+      bytes = 1;
+    }
+    current += char;
+    bytes += size;
+  }
+  return [...out, current].join('\r\n');
+}
+
+const utc = (date) => date.toISOString().replace(/[-:]|\.\d{3}/g, '');
+const dateValue = (date) => date.replace(/-/g, '');
+
+function event({ uid, stamp, summary, start, end, date, endDate, location, description }) {
+  return [
+    'BEGIN:VEVENT',
+    `UID:${uid}@travel`,
+    `DTSTAMP:${stamp}`,
+    ...(date
+      ? [`DTSTART;VALUE=DATE:${dateValue(date)}`, `DTEND;VALUE=DATE:${dateValue(endDate || addDays(date, 1))}`, 'TRANSP:TRANSPARENT']
+      : [`DTSTART:${utc(start)}`, ...(end ? [`DTEND:${utc(end)}`] : [])]),
+    `SUMMARY:${escapeText(summary)}`,
+    ...(location ? [`LOCATION:${escapeText(location)}`] : []),
+    ...(description ? [`DESCRIPTION:${escapeText(description)}`] : []),
+    'END:VEVENT',
+  ];
+}
+
+function dayEvents(trip, id, day, index) {
+  const stamp = `${dateValue(trip.startDate)}T000000Z`;
+  const uid = `${id}-day-${index + 1}`;
+  const zone = day.timezone || trip.timezone;
+  const stops = day.stops || [];
+  const events = [event({
+    uid, stamp, date: day.date,
+    summary: `Day ${index + 1}: ${day.title}`,
+    location: day.city,
+    description: [day.note, ...stops.map((s, i) => `${i + 1}. ${s.time ? `${s.time} ` : ''}${s.name}`)].filter(Boolean).join('\n'),
+  })];
+
+  stops.forEach((stop, i) => {
+    if (!stop.time) return;
+    const start = zonedToUtc(day.date, stop.time, zone);
+    const end = stop.durationMinutes ? new Date(start.getTime() + stop.durationMinutes * 60_000) : null;
+    events.push(event({ uid: `${uid}-stop-${i + 1}`, stamp, start, end, summary: stop.name, location: stop.location, description: stop.note }));
+  });
+
+  (day.legs || []).forEach((leg, i) => {
+    const { start, end } = legTimes(trip, day, leg);
+    if (!start && !end) return;
+    events.push(event({
+      uid: `${uid}-leg-${i + 1}`, stamp,
+      start: start || end,
+      end: start ? end : null,
+      summary: `${start ? '' : 'Arrive: '}${leg.mode[0].toUpperCase()}${leg.mode.slice(1)} ${leg.from} → ${leg.to}`,
+      location: start ? leg.from : leg.to,
+      description: leg.note,
+    }));
+  });
+
+  // Bookings already shown as a timed transport leg are not repeated.
+  const timedLegs = new Set(trip.days.flatMap((d) => (d.legs || []).filter((l) => l.depart || l.arrive).map((l) => l.booking)));
+  (trip.bookings || []).filter((b) => b.date === day.date && !timedLegs.has(b.id)).forEach((booking) => {
+    events.push(event({
+      uid: `${id}-booking-${booking.id}`, stamp,
+      ...(booking.time ? { start: zonedToUtc(booking.date, booking.time, zone) } : { date: booking.date, endDate: booking.endDate }),
+      summary: booking.title, location: booking.location, description: booking.note,
+    }));
+  });
+  return events.flat();
+}
+
+function calendar(name, events) {
+  return [
+    'BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Tito Travel//Trip library//EN', 'CALSCALE:GREGORIAN',
+    `X-WR-CALNAME:${escapeText(name)}`, ...events, 'END:VCALENDAR',
+  ].map(fold).join('\r\n') + '\r\n';
+}
+
+const dayCalendar = (trip, id, index) =>
+  calendar(`${trip.title} – day ${index + 1}`, dayEvents(trip, id, trip.days[index], index));
+
+const tripCalendar = (trip, id) =>
+  calendar(trip.title, trip.days.flatMap((day, i) => dayEvents(trip, id, day, i)));
+
+module.exports = { dayCalendar, tripCalendar, fold, escapeText };

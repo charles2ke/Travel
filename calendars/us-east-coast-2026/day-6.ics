@@ -1,0 +1,45 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Tito Travel//Trip library//EN
+CALSCALE:GREGORIAN
+X-WR-CALNAME:US East Coast 2026 – day 6
+BEGIN:VEVENT
+UID:us-east-coast-2026-day-6@travel
+DTSTAMP:20260523T000000Z
+DTSTART;VALUE=DATE:20260528
+DTEND;VALUE=DATE:20260529
+TRANSP:TRANSPARENT
+SUMMARY:Day 6: DC → Boston
+LOCATION:Washington DC → Boston
+DESCRIPTION:Museum in the morning\, lighter afternoon\, comfortable airport
+  buffer.\n1. Breakfast near the hotel\n2. 11:00 National Air and Space Mus
+ eum\n3. Washington Monument / White House walk\n4. Collect bags at the hot
+ el\n5. Ronald Reagan Washington National Airport
+END:VEVENT
+BEGIN:VEVENT
+UID:us-east-coast-2026-day-6-stop-2@travel
+DTSTAMP:20260523T000000Z
+DTSTART:20260528T150000Z
+SUMMARY:National Air and Space Museum
+LOCATION:Smithsonian National Air and Space Museum Washington DC
+END:VEVENT
+BEGIN:VEVENT
+UID:us-east-coast-2026-day-6-leg-2@travel
+DTSTAMP:20260523T000000Z
+DTSTART:20260529T010000Z
+DTEND:20260529T023000Z
+SUMMARY:Flight Washington DC → Boston
+LOCATION:Washington DC
+DESCRIPTION:JetBlue. Arrival time is approximate.
+END:VEVENT
+BEGIN:VEVENT
+UID:us-east-coast-2026-booking-hotel-boston@travel
+DTSTAMP:20260523T000000Z
+DTSTART;VALUE=DATE:20260528
+DTEND;VALUE=DATE:20260530
+TRANSP:TRANSPARENT
+SUMMARY:Ramada by Wyndham Boston
+LOCATION:Ramada by Wyndham Boston
+DESCRIPTION:Check-in 15:00 · Check-out 11:00
+END:VEVENT
+END:VCALENDAR

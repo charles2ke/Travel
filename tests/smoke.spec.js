@@ -71,6 +71,21 @@ const PAGES = [
     name:  'public-transport',
     title: 'Public Transport Guide',
   },
+  {
+    url:   '/trips/us-east-coast-2026.html',
+    name:  'trip-us-east-coast-2026',
+    title: 'US East Coast 2026 — Trip plan',
+  },
+  {
+    url:   '/travel-stats.html',
+    name:  'travel-stats',
+    title: 'Travel Statistics',
+  },
+  {
+    url:   '/weekend-from-dublin.html',
+    name:  'weekend-from-dublin',
+    title: 'Weekend from Dublin',
+  },
 ];
 
 // ─────────────────────────────────────────────────────────────────────────────

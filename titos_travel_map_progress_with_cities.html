@@ -4,6 +4,18 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Tito's Travel Map</title>
+<meta name="description" content="Countries and cities Tito has visited, with an interactive map and travel tips for every country.">
+<link rel="canonical" href="https://charles2ke.github.io/travel/titos_travel_map_progress_with_cities.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Tito Travel Pages">
+<meta property="og:title" content="Tito's Travel Map">
+<meta property="og:description" content="Countries and cities Tito has visited, with an interactive map and travel tips for every country.">
+<meta property="og:url" content="https://charles2ke.github.io/travel/titos_travel_map_progress_with_cities.html">
+<meta property="og:image" content="https://charles2ke.github.io/travel/assets/img/share.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#111a37">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="assets/img/icon-192.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -696,7 +708,7 @@ dialog::backdrop { backdrop-filter:blur(3px); }
 </style>
 </head>
 <body class="dark">
-<div class="container">
+<main class="container">
   <div class="top-actions"><button id="darkModeToggle" class="toggle-btn" type="button" aria-label="Toggle dark mode">
 <svg id="iconSun" xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
 <circle cx="12" cy="12" r="5"/>
@@ -818,7 +830,7 @@ A few trips to South America or Africa would significantly rebalance your global
 </div>
     
   </section>
-</div>
+</main>
 
 <dialog id="countryDialog">
   <div class="dialog-inner">
@@ -2057,6 +2069,8 @@ renderFilters();
 renderLists();
 bindUpcomingTrips();
 setupScrollReveal();
+const linkedCountry = new URLSearchParams(window.location.search).get("country");
+if (linkedCountry && Object.hasOwn(countryInfo, linkedCountry)) openCountryDialog(linkedCountry);
 renderMap();
 updateDarkButton();
 
@@ -2078,5 +2092,6 @@ function updateIrelandDateHero() {
 updateIrelandDateHero();
 
 </script>
+<script src="assets/js/pwa.js" defer></script>
 </body>
 </html>

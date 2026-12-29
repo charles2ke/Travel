@@ -1,0 +1,79 @@
+/** Unit tests for the browser code behind search, trip pages and the weekend planner. */
+
+'use strict';
+
+const { searchEntries, searchSnippet, initSiteSearch } = require('../assets/js/search.js');
+const { bindBookingReferences, shareTrip } = require('../assets/js/trip.js');
+const { buildPrompt } = require('../assets/js/weekend.js');
+const { REGIONS, REGION_LAST_VERIFIED, freshnessText } = require('../assets/js/transport.js');
+
+const ENTRIES = [
+  { type: 'Trip', title: 'Day 4', text: 'Penn Station to Washington', url: 'a' },
+  { type: 'Map', title: 'Kraków', text: 'Visited city in Poland', url: 'b' },
+  { type: 'Map', title: 'Washington', text: 'Visited city', url: 'c' },
+];
+
+describe('search', () => {
+  test('ranks title matches first and filters by type', () => {
+    expect(searchEntries(ENTRIES, 'washington').map((e) => e.url)).toEqual(['c', 'a']);
+    expect(searchEntries(ENTRIES, 'washington', 'Trip').map((e) => e.url)).toEqual(['a']);
+  });
+
+  test('ignores accents, needs every word, and returns nothing for a blank query', () => {
+    expect(searchEntries(ENTRIES, 'krakow poland').map((e) => e.url)).toEqual(['b']);
+    expect(searchEntries(ENTRIES, 'krakow penn')).toEqual([]);
+    expect(searchEntries(ENTRIES, '  ')).toEqual([]);
+  });
+
+  test('extracts surround the match', () => {
+    expect(searchSnippet(`${'x '.repeat(100)}station ${'y '.repeat(100)}`, 'station')).toMatch(/^….*station.*…$/);
+  });
+
+  test('renders results as text, never as markup', async () => {
+    document.body.innerHTML = `<form><input id="siteSearch"><select id="siteSearchType"><option value="All"></option></select></form>
+      <p id="siteSearchStatus"></p><ul id="siteSearchResults"></ul>`;
+    await initSiteSearch(async () => [{ type: 'Trip', title: '<img src=x>', text: 'rome', url: 'r.html' }]);
+    const input = document.getElementById('siteSearch');
+    input.value = 'rome';
+    input.dispatchEvent(new Event('input'));
+    await new Promise((resolve) => setTimeout(resolve, 0));
+    expect(document.querySelector('#siteSearchResults a').getAttribute('href')).toBe('r.html');
+    expect(document.querySelector('#siteSearchResults img')).toBeNull();
+    expect(document.getElementById('siteSearchStatus').textContent).toBe('1 match');
+  });
+});
+
+describe('trip page', () => {
+  test('booking references are saved in the browser and restored', () => {
+    const html = '<input class="booking-ref" data-booking="hotel">';
+    document.body.innerHTML = html;
+    bindBookingReferences();
+    const input = document.querySelector('input');
+    input.value = 'ABC';
+    input.dispatchEvent(new Event('input'));
+    document.body.innerHTML = html;
+    bindBookingReferences();
+    expect(document.querySelector('input').value).toBe('ABC');
+  });
+
+  test('sharing falls back to copying, then to showing the link', async () => {
+    const status = document.createElement('p');
+    const writeText = jest.fn().mockResolvedValue();
+    await shareTrip(status, { clipboard: { writeText } });
+    expect(writeText).toHaveBeenCalledWith(window.location.href);
+    expect(status.textContent).toBe('Link copied.');
+    await shareTrip(status, { clipboard: { writeText: async () => { throw new Error('denied'); } } });
+    expect(status.textContent).toContain(window.location.href);
+  });
+});
+
+test('the weekend prompt marks blank details as pending', () => {
+  expect(buildPrompt('SKILL', [['Destination', 'Porto'], ['Hotel', ' ']]))
+    .toMatch(/- Destination: Porto\n- Hotel: pending\n\nSKILL$/);
+});
+
+test('every transport region has a verification entry', () => {
+  expect(Object.keys(REGION_LAST_VERIFIED).sort()).toEqual([...REGIONS].sort());
+  expect(freshnessText('Asia', { Asia: '2026-12-01' })).toBe('Last verified — Asia: 2026-12-01');
+  expect(freshnessText('Asia', { Asia: null })).toContain('not yet verified');
+});

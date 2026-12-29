@@ -20,6 +20,17 @@ const collapseBtn = document.getElementById('collapseAll');
 if (expandBtn) expandBtn.addEventListener('click', () => dayDetails.forEach(d => d.open = true));
 if (collapseBtn) collapseBtn.addEventListener('click', () => dayDetails.forEach(d => d.open = false));
 
+// Print every day in full, then restore what was collapsed.
+let closedForPrint = [];
+window.addEventListener('beforeprint', () => {
+  closedForPrint = Array.from(document.querySelectorAll('details:not([open])'));
+  closedForPrint.forEach(d => d.open = true);
+});
+window.addEventListener('afterprint', () => {
+  closedForPrint.forEach(d => d.open = false);
+  closedForPrint = [];
+});
+
 const menuButton = document.getElementById('daysMenuButton');
 const menuPanel = document.getElementById('daysMenuPanel');
 if (menuButton && menuPanel) {
