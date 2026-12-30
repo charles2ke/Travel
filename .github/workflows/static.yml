@@ -1,7 +1,7 @@
 name: Deploy to GitHub Pages
 
 on:
-  # Deploy only after the CI workflow succeeds on main.
+  # Deploy only after CI succeeds for a push to this repository's main branch.
   workflow_run:
     workflows: ["CI"]
     branches: ["main"]
@@ -45,12 +45,17 @@ jobs:
   deploy:
     name: Deploy to GitHub Pages
     needs: test-manual
-    # `always()` is required: for `workflow_run` events the `test-manual` gate is
-    # skipped, and without it this job would be skipped too (never publishing).
+    # `always()` allows workflow_run deployments when the manual gate is skipped.
+    # A PR targeting main can also trigger workflow_run; never build its code with
+    # Pages credentials. Only a successful push from this repository is trusted.
     if: >
-      always() && needs.test-manual.result != 'failure' && needs.test-manual.result != 'cancelled' &&
-      ((github.event_name == 'workflow_run' && github.event.workflow_run.conclusion == 'success') ||
-      github.event_name == 'workflow_dispatch')
+      always() &&
+      ((github.event_name == 'workflow_run' &&
+        github.event.workflow_run.conclusion == 'success' &&
+        github.event.workflow_run.event == 'push' &&
+        github.event.workflow_run.head_branch == 'main' &&
+        github.event.workflow_run.head_repository.id == github.event.repository.id) ||
+       (github.event_name == 'workflow_dispatch' && needs.test-manual.result == 'success'))
     runs-on: ubuntu-latest
 
     permissions:
@@ -68,6 +73,14 @@ jobs:
         with:
           ref: ${{ github.event_name == 'workflow_run' && github.event.workflow_run.head_sha || github.sha }}
 
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: ">=24.15.0 <25"
+
+      - name: Build site
+        run: npm run build
+
       - name: Setup Pages
         uses: actions/configure-pages@v5
 
@@ -77,7 +90,8 @@ jobs:
         run: |
           mkdir -p _site
           cp ./*.html _site/
-          cp -r assets _site/
+          cp -r assets trips calendars _site/
+          cp sw.js sw-manifest.js manifest.webmanifest search-index.json sitemap.xml _site/
           cp README.md CONTRIBUTING.md SECURITY.md LICENSE _site/
 
       - name: Upload Pages artifact

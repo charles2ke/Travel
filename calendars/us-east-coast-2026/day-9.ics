@@ -1,0 +1,29 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Tito Travel//Trip library//EN
+CALSCALE:GREGORIAN
+X-WR-CALNAME:US East Coast 2026 – day 9
+BEGIN:VEVENT
+UID:us-east-coast-2026-day-9@travel
+DTSTAMP:20260523T000000Z
+DTSTART;VALUE=DATE:20260531
+DTEND;VALUE=DATE:20260601
+TRANSP:TRANSPARENT
+SUMMARY:Day 9: SoHo shopping day
+LOCATION:New York City
+DESCRIPTION:This is the shopping block. Keep it focused and enjoyable.\n1. 
+ Uniqlo SoHo\n2. Nike SoHo\n3. Zara SoHo\n4. Prince Street stroll\n5. Lulul
+ emon SoHo\n6. Sephora SoHo\n7. Brunch or lunch at The Smith\n8. Broadway s
+ how
+END:VEVENT
+BEGIN:VEVENT
+UID:us-east-coast-2026-booking-hotel-tribeca@travel
+DTSTAMP:20260523T000000Z
+DTSTART;VALUE=DATE:20260530
+DTEND;VALUE=DATE:20260601
+TRANSP:TRANSPARENT
+SUMMARY:AMTD Tribeca Hotel
+LOCATION:AMTD Tribeca Hotel
+DESCRIPTION:Check-in 15:00 · Check-out 12:00
+END:VEVENT
+END:VCALENDAR

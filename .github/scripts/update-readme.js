@@ -12,20 +12,30 @@
 const fs   = require('fs');
 const path = require('path');
 
+const { plainText } = require('./build-site');
+
 const ROOT = path.join(__dirname, '..', '..');
 
 // ── helpers ───────────────────────────────────────────────────────────────────
 
-/** Extract <a href="...">title</a> pairs from index.html */
-function extractPages() {
-  const html = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf-8');
-  const pages = [];
-  const re = /<a\s+href="([^"]+)"[^>]*>([\s\S]*?)<\/a>/g;
-  let m;
-  while ((m = re.exec(html)) !== null) {
-    pages.push({ href: m[1].trim(), title: m[2].replace(/\s+/g, ' ').trim() });
-  }
-  return pages;
+/** Extract the link, title and description of each card in index.html */
+function extractPages(html = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf-8')) {
+  const textOf = (card, className) => {
+    const m = card.match(new RegExp(`<(\\w+)[^>]*class="${className}"[^>]*>([\\s\\S]*?)</\\1>`));
+    return m ? plainText(m[2]) : '';
+  };
+  return [...html.matchAll(/<a\s+href="([^"]+)"\s+class="card"[^>]*>([\s\S]*?)<\/a>/g)]
+    .map(([, href, card]) => ({
+      href: href.trim(),
+      title: textOf(card, 'card-title'),
+      description: textOf(card, 'card-description'),
+    }))
+    .filter((page) => page.title);
+}
+
+/** Escape characters that Markdown or GitHub would treat as markup */
+function escapeMarkdown(text) {
+  return text.replace(/[\\`*_[\]<>]/g, '\\$&');
 }
 
 /** Read package.json */
@@ -54,6 +64,8 @@ function rootHtmlFiles() {
 const DEFAULT_LIVE_URL = 'https://charles2ke.github.io/travel/';
 
 const SCRIPT_LABELS = {
+  build:         'Generate trip pages, calendars, search index, sitemap and offline cache list',
+  'check:links': 'Check links and "last verified" dates (`-- --internal` skips external sites)',
   test:          'Run Jest unit tests with coverage',
   'test:smoke':  'Run Playwright smoke tests (Desktop Chrome, Tablet Chrome, Mobile Chrome)',
   'test:all':    'Run all tests (Jest + Playwright)',
@@ -69,10 +81,12 @@ function generateReadme() {
   const htmlFiles = rootHtmlFiles();
 
   const pageLines = pages
-    .map(p => `- [${p.title}](${p.href})`)
+    .map(p => `- [${escapeMarkdown(p.title)}](${p.href})${p.description ? ` — ${escapeMarkdown(p.description)}` : ''}`)
     .join('\n');
 
+  const isHook = name => name.startsWith('pre') && name.slice(3) in pkg.scripts;
   const scriptRows = Object.entries(pkg.scripts || {})
+    .filter(([k]) => !isHook(k))
     .map(([k, _]) => {
       const cmd  = k === 'test' ? '`npm test`' : `\`npm run ${k}\``;
       const desc = SCRIPT_LABELS[k] || pkg.scripts[k];
@@ -115,12 +129,38 @@ ${pageLines}
 \`\`\`
 ├── index.html                               Entry point / page index
 ${nonIndexHtml}
-├── assets/
-│   ├── css/styles.css
-│   └── js/script.js
+├── assets/                                  Styles, scripts, icons and share image
+├── calendars/                               Generated .ics files
+├── data/trips/                              Trip data: one JSON file per trip
+├── serve.json                               Local server settings
+├── skills/                                  AI skill for planning weekends from Dublin
+├── sw.js                                    Offline support (service worker)
+├── trips/                                   Generated trip pages
 └── tests/
 ${testLines}
 \`\`\`
+
+## Add a trip
+
+Copy \`data/trips/_template.json\` to \`data/trips/<trip-id>.json\` and fill it in.
+The build generates the trip page with sketch maps, bookings, budget, print view
+and calendar files, and adds it to the home page, search, sitemap and offline
+cache. See the [trip data guide](data/trips/README.md) for every field.
+
+This repository is public: never commit booking references or other private
+details. References typed into a trip page stay in that browser.
+
+## Offline use
+
+The first visit saves the site for offline use. Links to other sites, live weather
+and photos still need a connection, and so does the interactive map until
+it has been opened online a second time.
+
+## Weekend from Dublin skill
+
+[skills/](skills/README.md) contains an AI prompt for planning a two-night Schengen
+city break from Dublin. The [planner page](weekend-from-dublin.html) fills in your
+details and copies the finished prompt.
 
 ## Getting started
 
@@ -157,8 +197,9 @@ ${smokeTests.map(f => `- **Smoke tests** (Playwright): \`tests/${f}\` — Deskto
 |---|---|---|
 | Auto Create PR | push to non-\`main\` branches | Opens a draft PR to \`main\` if one doesn't already exist |
 | CI | push / PR (all branches) | Runs lint, npm audit, Jest, Playwright and packages the site |
+| Content check | weekly, or manual dispatch | Fails on broken links; warns about unverified or old content |
 | Deploy to GitHub Pages | successful CI on \`main\`, or manual dispatch | Publishes static files to Pages |
-| Update README | push to \`main\` | Regenerates this file from the current codebase |
+| Update README | push to \`main\` | Rebuilds the generated pages and this file from the current codebase |
 
 Automatic deployments use the exact commit from a successful CI run. Manual
 deployments run unit tests only; use the normal PR and CI process for releases.
@@ -195,6 +236,9 @@ _This README is automatically regenerated on every push to \`main\`._
 
 // ── main ──────────────────────────────────────────────────────────────────────
 
-const content = generateReadme();
-fs.writeFileSync(path.join(ROOT, 'README.md'), content, 'utf-8');
-console.log('README.md updated.');
+module.exports = { extractPages, generateReadme };
+
+if (require.main === module) {
+  fs.writeFileSync(path.join(ROOT, 'README.md'), generateReadme(), 'utf-8');
+  console.log('README.md updated.');
+}

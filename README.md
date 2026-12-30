@@ -10,13 +10,16 @@
 
 [![View the live site](https://img.shields.io/badge/View%20the%20live%20site-1985ff?style=for-the-badge&logo=githubpages&logoColor=white)](https://charles2ke.github.io/travel/)
 
-Tito & Kanika US East Coast trip itinerary.
+Trip plans, travel map and public transport guide, available offline.
 
 ## Pages
 
-- [<div class="card-header"> <div class="card-icon">🗽</div> </div> <div class="card-body"> <div> <div class="card-title">US East Coast Itinerary</div> <p class="card-description">Explore a detailed travel guide through the historic landmarks and vibrant cities of America's East Coast.</p> </div> <span class="card-button">View Itinerary →</span> </div>](us-east-coast-itinerary-day6-rebalanced-museum.html)
-- [<div class="card-header"> <div class="card-icon">🗺️</div> </div> <div class="card-body"> <div> <div class="card-title">Tito's Travel Map</div> <p class="card-description">Track Tito's adventures across the globe with an interactive travel map and city progress updates.</p> </div> <span class="card-button">View Map →</span> </div>](titos_travel_map_progress_with_cities.html)
-- [<div class="card-header"> <div class="card-icon">🚆</div> </div> <div class="card-body"> <div> <div class="card-title">Public Transport Guide</div> <p class="card-description">Metros, trains, buses and ferries for every country, with practical tips for getting around.</p> </div> <span class="card-button">View Guide →</span> </div>](public-transport.html)
+- [US East Coast 2026](trips/us-east-coast-2026.html) — Ten days by plane and train from Dublin to New York, Washington DC and Boston. 23 May 2026 – 1 Jun 2026, with maps, bookings, calendar and print view.
+- [US East Coast Itinerary](us-east-coast-itinerary-day6-rebalanced-museum.html) — Explore a detailed travel guide through the historic landmarks and vibrant cities of America's East Coast.
+- [Tito's Travel Map](titos_travel_map_progress_with_cities.html) — Track Tito's adventures across the globe with an interactive travel map and city progress updates.
+- [Public Transport Guide](public-transport.html) — Metros, trains, buses and ferries for every country, with practical tips for getting around.
+- [Travel Statistics](travel-stats.html) — Countries and cities visited so far, counted by continent, country and year.
+- [Weekend from Dublin](weekend-from-dublin.html) — Turn a destination and flight times into a ready-to-use AI prompt for a two-night city break.
 
 ## Project structure
 
@@ -24,16 +27,47 @@ Tito & Kanika US East Coast trip itinerary.
 ├── index.html                               Entry point / page index
 ├── public-transport.html
 ├── titos_travel_map_progress_with_cities.html
+├── travel-stats.html
 ├── us-east-coast-itinerary-day6-rebalanced-museum.html
-├── assets/
-│   ├── css/styles.css
-│   └── js/script.js
+├── weekend-from-dublin.html
+├── assets/                                  Styles, scripts, icons and share image
+├── calendars/                               Generated .ics files
+├── data/trips/                              Trip data: one JSON file per trip
+├── serve.json                               Local server settings
+├── skills/                                  AI skill for planning weekends from Dublin
+├── sw.js                                    Offline support (service worker)
+├── trips/                                   Generated trip pages
 └── tests/
     ├── itinerary.test.js
     ├── port-config.test.js
+    ├── site-scripts.test.js
     ├── smoke.spec.js
     ├── transport.test.js
+    ├── trip-library.spec.js
+    ├── trip-library.test.js
 ```
+
+## Add a trip
+
+Copy `data/trips/_template.json` to `data/trips/<trip-id>.json` and fill it in.
+The build generates the trip page with sketch maps, bookings, budget, print view
+and calendar files, and adds it to the home page, search, sitemap and offline
+cache. See the [trip data guide](data/trips/README.md) for every field.
+
+This repository is public: never commit booking references or other private
+details. References typed into a trip page stay in that browser.
+
+## Offline use
+
+The first visit saves the site for offline use. Links to other sites, live weather
+and photos still need a connection, and so does the interactive map until
+it has been opened online a second time.
+
+## Weekend from Dublin skill
+
+[skills/](skills/README.md) contains an AI prompt for planning a two-night Schengen
+city break from Dublin. The [planner page](weekend-from-dublin.html) fills in your
+details and copies the finished prompt.
 
 ## Getting started
 
@@ -57,6 +91,8 @@ Never put credentials in the site: all published files are public.
 
 | Command | Description |
 |---|---|
+| `npm run build` | Generate trip pages, calendars, search index, sitemap and offline cache list |
+| `npm run check:links` | Check links and "last verified" dates (`-- --internal` skips external sites) |
 | `npm test` | Run Jest unit tests with coverage |
 | `npm run test:smoke` | Run Playwright smoke tests (Desktop Chrome, Tablet Chrome, Mobile Chrome) |
 | `npm run test:all` | Run all tests (Jest + Playwright) |
@@ -68,8 +104,11 @@ Never put credentials in the site: all published files are public.
 
 - **Unit tests** (Jest): `tests/itinerary.test.js`
 - **Unit tests** (Jest): `tests/port-config.test.js`
+- **Unit tests** (Jest): `tests/site-scripts.test.js`
 - **Unit tests** (Jest): `tests/transport.test.js`
+- **Unit tests** (Jest): `tests/trip-library.test.js`
 - **Smoke tests** (Playwright): `tests/smoke.spec.js` — Desktop Chrome, Tablet Chrome, Mobile Chrome
+- **Smoke tests** (Playwright): `tests/trip-library.spec.js` — Desktop Chrome, Tablet Chrome, Mobile Chrome
 
 ## CI / CD
 
@@ -77,8 +116,9 @@ Never put credentials in the site: all published files are public.
 |---|---|---|
 | Auto Create PR | push to non-`main` branches | Opens a draft PR to `main` if one doesn't already exist |
 | CI | push / PR (all branches) | Runs lint, npm audit, Jest, Playwright and packages the site |
+| Content check | weekly, or manual dispatch | Fails on broken links; warns about unverified or old content |
 | Deploy to GitHub Pages | successful CI on `main`, or manual dispatch | Publishes static files to Pages |
-| Update README | push to `main` | Regenerates this file from the current codebase |
+| Update README | push to `main` | Rebuilds the generated pages and this file from the current codebase |
 
 Automatic deployments use the exact commit from a successful CI run. Manual
 deployments run unit tests only; use the normal PR and CI process for releases.

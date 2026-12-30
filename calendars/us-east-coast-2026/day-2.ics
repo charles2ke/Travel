@@ -1,0 +1,28 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Tito Travel//Trip library//EN
+CALSCALE:GREGORIAN
+X-WR-CALNAME:US East Coast 2026 – day 2
+BEGIN:VEVENT
+UID:us-east-coast-2026-day-2@travel
+DTSTAMP:20260523T000000Z
+DTSTART;VALUE=DATE:20260524
+DTEND;VALUE=DATE:20260525
+TRANSP:TRANSPARENT
+SUMMARY:Day 2: Central Park + Midtown
+LOCATION:New York City
+DESCRIPTION:One of the strongest sightseeing days: park\, museum\, skyline.
+ \n1. Morning walk in Central Park\n2. Brunch at Jack’s Wife Freda\n3. Th
+ e Met\n4. Sunset at Top of the Rock
+END:VEVENT
+BEGIN:VEVENT
+UID:us-east-coast-2026-booking-hotel-midtown@travel
+DTSTAMP:20260523T000000Z
+DTSTART;VALUE=DATE:20260523
+DTEND;VALUE=DATE:20260526
+TRANSP:TRANSPARENT
+SUMMARY:DoubleTree by Hilton New York Midtown Fifth Ave
+LOCATION:DoubleTree by Hilton New York Midtown Fifth Ave
+DESCRIPTION:Check-in 15:00 · Check-out 12:00
+END:VEVENT
+END:VCALENDAR

@@ -1,0 +1,38 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Tito Travel//Trip library//EN
+CALSCALE:GREGORIAN
+X-WR-CALNAME:US East Coast 2026 – day 8
+BEGIN:VEVENT
+UID:us-east-coast-2026-day-8@travel
+DTSTAMP:20260523T000000Z
+DTSTART;VALUE=DATE:20260530
+DTEND;VALUE=DATE:20260531
+TRANSP:TRANSPARENT
+SUMMARY:Day 8: Back to NYC
+LOCATION:Boston → New York City
+DESCRIPTION:Slow Boston morning\, relaxed evening in New York.\n1. Breakfas
+ t at Tatte Bakery & Cafe\n2. Boston South Station\n3. Penn Station\n4. Din
+ ner at RH Rooftop Restaurant\n5. Hudson River walk
+END:VEVENT
+BEGIN:VEVENT
+UID:us-east-coast-2026-day-8-leg-1@travel
+DTSTAMP:20260523T000000Z
+DTSTART:20260530T171000Z
+DTEND:20260530T204500Z
+SUMMARY:Train Boston South Station → Penn Station (NYC)
+LOCATION:Boston South Station
+DESCRIPTION:Amtrak. Arrival time is approximate.\nBooking: Amtrak Boston 
+ → New York\nBooking date: 2026-05-30\nDeparts 13:10\, South Station
+END:VEVENT
+BEGIN:VEVENT
+UID:us-east-coast-2026-booking-hotel-tribeca@travel
+DTSTAMP:20260523T000000Z
+DTSTART;VALUE=DATE:20260530
+DTEND;VALUE=DATE:20260601
+TRANSP:TRANSPARENT
+SUMMARY:AMTD Tribeca Hotel
+LOCATION:AMTD Tribeca Hotel
+DESCRIPTION:Check-in 15:00 · Check-out 12:00
+END:VEVENT
+END:VCALENDAR

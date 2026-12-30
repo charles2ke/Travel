@@ -5,6 +5,17 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Public Transport Guide</title>
     <meta name="description" content="Public transportation information for every country: metros, trains, buses, ferries and practical ticket tips." />
+    <link rel="canonical" href="https://charles2ke.github.io/travel/public-transport.html" />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Tito Travel Pages" />
+    <meta property="og:title" content="Public Transport Guide" />
+    <meta property="og:description" content="Public transportation information for every country: metros, trains, buses, ferries and practical ticket tips." />
+    <meta property="og:url" content="https://charles2ke.github.io/travel/public-transport.html" />
+    <meta property="og:image" content="https://charles2ke.github.io/travel/assets/img/share.png" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="theme-color" content="#111a37" />
+    <link rel="manifest" href="manifest.webmanifest" />
+    <link rel="icon" href="assets/img/icon-192.png" />
     <style>
       :root {
         color-scheme: dark;
@@ -250,7 +261,7 @@
   </head>
   <body>
     <div class="container">
-      <div class="page-shell">
+      <main class="page-shell">
         <a href="index.html" class="back-link">← All travel pages</a>
         <section class="hero">
           <span class="eyebrow">Getting around • every country</span>
@@ -277,9 +288,11 @@
         <p class="result-count" id="resultCount" aria-live="polite"></p>
 
         <div class="country-grid" id="countryGrid"></div>
+        <p class="disclaimer" id="regionFreshness"></p>
         <p class="empty-state" id="emptyState" hidden>No countries match your search.</p>
-      </div>
+      </main>
     </div>
     <script src="assets/js/transport.js"></script>
+    <script src="assets/js/pwa.js" defer></script>
   </body>
 </html>

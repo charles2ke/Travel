@@ -4,6 +4,18 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Tito Travel Pages</title>
+    <meta name="description" content="Trip plans, an interactive travel map and a public transport guide for every country. Works offline." />
+    <link rel="canonical" href="https://charles2ke.github.io/travel/" />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Tito Travel Pages" />
+    <meta property="og:title" content="Tito Travel Pages" />
+    <meta property="og:description" content="Trip plans, an interactive travel map and a public transport guide for every country. Works offline." />
+    <meta property="og:url" content="https://charles2ke.github.io/travel/" />
+    <meta property="og:image" content="https://charles2ke.github.io/travel/assets/img/share.png" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="theme-color" content="#111a37" />
+    <link rel="manifest" href="manifest.webmanifest" />
+    <link rel="icon" href="assets/img/icon-192.png" />
     <style>
       :root {
         color-scheme: dark;
@@ -214,7 +226,97 @@
         transform: translateX(4px);
       }
 
+      .site-search {
+        display: block;
+        margin-bottom: 28px;
+      }
+
+      .site-search form {
+        display: grid;
+        grid-template-columns: 3fr 1fr;
+        gap: 12px;
+      }
+
+      .site-search label {
+        display: grid;
+        gap: 6px;
+        font-size: 0.85rem;
+        font-weight: 700;
+        color: var(--text-secondary);
+      }
+
+      .site-search input,
+      .site-search select {
+        width: 100%;
+        min-height: 48px;
+        padding: 12px 14px;
+        border-radius: 14px;
+        border: 1px solid var(--surface-border);
+        background: var(--surface-strong);
+        color: var(--text-primary);
+        font: inherit;
+        font-size: 1rem;
+      }
+
+      #siteSearchStatus {
+        margin-top: 10px;
+        color: var(--text-secondary);
+        font-size: 0.9rem;
+      }
+
+      #siteSearchStatus:empty {
+        display: none;
+      }
+
+      #siteSearchResults {
+        list-style: none;
+        display: grid;
+        gap: 8px;
+        margin-top: 10px;
+      }
+
+      #siteSearchResults a {
+        display: grid;
+        grid-template-columns: 90px 1fr;
+        gap: 2px 12px;
+        padding: 12px 14px;
+        border-radius: 14px;
+        background: var(--surface-strong);
+        border: 1px solid var(--surface-border);
+        color: var(--text-primary);
+        text-decoration: none;
+      }
+
+      #siteSearchResults a:hover,
+      a:focus-visible,
+      input:focus-visible,
+      select:focus-visible {
+        outline: 2px solid var(--accent-strong);
+      }
+
+      .search-type {
+        grid-row: span 2;
+        color: var(--accent-strong);
+        font-size: 0.8rem;
+        font-weight: 700;
+      }
+
+      .search-text {
+        color: var(--text-secondary);
+        font-size: 0.9rem;
+        overflow-wrap: anywhere;
+      }
+
       @media (max-width: 767px) {
+        .site-search form,
+        #siteSearchResults a {
+          grid-template-columns: 1fr;
+        }
+
+        .search-type {
+          grid-row: auto;
+        }
+
         body {
           padding: 16px;
         }
@@ -253,20 +355,54 @@
   </head>
   <body>
     <div class="container">
-      <div class="page-shell">
+      <main class="page-shell">
         <section class="hero">
           <span class="eyebrow">Curated journeys • mobile ready</span>
           <h1>Tito Travel Pages</h1>
           <p class="hero-copy">Explore polished travel experiences with fast-loading itineraries and interactive trip views designed to feel smooth on phones, tablets, and desktops.</p>
         </section>
+        <search class="site-search">
+          <form>
+            <label>Search everything
+              <input type="search" id="siteSearch" placeholder="City, station or transport tip" autocomplete="off" />
+            </label>
+            <label>Show
+              <select id="siteSearchType">
+                <option value="All">All results</option>
+                <option value="Trip">Trip plans</option>
+                <option value="Itinerary">US itinerary</option>
+                <option value="Map">Travel map</option>
+                <option value="Transport">Public transport</option>
+              </select>
+            </label>
+          </form>
+          <p id="siteSearchStatus" role="status"></p>
+          <ul id="siteSearchResults"></ul>
+        </search>
+
         <div class="cards-grid">
+          <!-- trips:start (generated from data/trips by npm run build) -->
+          <a href="trips/us-east-coast-2026.html" class="card">
+            <div class="card-header">
+              <div class="card-icon">🗽</div>
+            </div>
+            <div class="card-body">
+              <div>
+                <h2 class="card-title">US East Coast 2026</h2>
+                <p class="card-description">Ten days by plane and train from Dublin to New York, Washington DC and Boston. 23 May 2026 – 1 Jun 2026, with maps, bookings, calendar and print view.</p>
+              </div>
+              <span class="card-button">View Trip Plan →</span>
+            </div>
+          </a>
+          <!-- trips:end -->
+
           <a href="us-east-coast-itinerary-day6-rebalanced-museum.html" class="card">
             <div class="card-header">
               <div class="card-icon">🗽</div>
             </div>
             <div class="card-body">
               <div>
-                <div class="card-title">US East Coast Itinerary</div>
+                <h2 class="card-title">US East Coast Itinerary</h2>
                 <p class="card-description">Explore a detailed travel guide through the historic landmarks and vibrant cities of America's East Coast.</p>
               </div>
               <span class="card-button">View Itinerary →</span>
@@ -279,7 +415,7 @@
             </div>
             <div class="card-body">
               <div>
-                <div class="card-title">Tito's Travel Map</div>
+                <h2 class="card-title">Tito's Travel Map</h2>
                 <p class="card-description">Track Tito's adventures across the globe with an interactive travel map and city progress updates.</p>
               </div>
               <span class="card-button">View Map →</span>
@@ -292,14 +428,43 @@
             </div>
             <div class="card-body">
               <div>
-                <div class="card-title">Public Transport Guide</div>
+                <h2 class="card-title">Public Transport Guide</h2>
                 <p class="card-description">Metros, trains, buses and ferries for every country, with practical tips for getting around.</p>
               </div>
               <span class="card-button">View Guide →</span>
             </div>
           </a>
+
+          <a href="travel-stats.html" class="card">
+            <div class="card-header">
+              <div class="card-icon">📊</div>
+            </div>
+            <div class="card-body">
+              <div>
+                <h2 class="card-title">Travel Statistics</h2>
+                <p class="card-description">Countries and cities visited so far, counted by continent, country and year.</p>
+              </div>
+              <span class="card-button">View Statistics →</span>
+            </div>
+          </a>
+
+          <a href="weekend-from-dublin.html" class="card">
+            <div class="card-header">
+              <div class="card-icon">🧳</div>
+            </div>
+            <div class="card-body">
+              <div>
+                <h2 class="card-title">Weekend from Dublin</h2>
+                <p class="card-description">Turn a destination and flight times into a ready-to-use AI prompt for a two-night city break.</p>
+              </div>
+              <span class="card-button">Plan a Weekend →</span>
+            </div>
+          </a>
         </div>
-      </div>
+      </main>
     </div>
-  <p style="text-align:center;padding:12px"><a href="https://github.com/sponsors/charles2ke">❤️ Sponsor on GitHub</a></p></body>
+    <p style="text-align:center;padding:12px"><a href="https://github.com/sponsors/charles2ke">❤️ Sponsor on GitHub</a></p>
+    <script src="assets/js/search.js" defer></script>
+    <script src="assets/js/pwa.js" defer></script>
+  </body>
 </html>

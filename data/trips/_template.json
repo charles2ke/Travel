@@ -1,0 +1,107 @@
+{
+  "title": "Lisbon weekend",
+  "icon": "🌉",
+  "summary": "One or two sentences shown on the home page and in link previews.",
+  "startDate": "2027-03-05",
+  "endDate": "2027-03-06",
+  "timezone": "Europe/Lisbon",
+  "travellers": [
+    "Alex",
+    "Sam"
+  ],
+  "cities": [
+    "Lisbon"
+  ],
+  "countries": [
+    "Portugal"
+  ],
+  "lastVerified": null,
+  "days": [
+    {
+      "date": "2027-03-05",
+      "city": "Lisbon",
+      "title": "Arrival",
+      "note": "Optional note for the day.",
+      "stops": [
+        {
+          "name": "Dinner in Alfama",
+          "location": "Alfama Lisbon",
+          "coords": [38.7118, -9.13],
+          "time": "19:30",
+          "durationMinutes": 90,
+          "note": "Optional",
+          "link": "https://example.com/"
+        }
+      ],
+      "legs": [
+        {
+          "mode": "flight",
+          "from": "Dublin Airport",
+          "to": "Lisbon Airport",
+          "depart": "14:00",
+          "departTimezone": "Europe/Dublin",
+          "arrive": "16:50",
+          "booking": "flight-out"
+        }
+      ],
+      "photos": [
+        {
+          "label": "Photo album",
+          "url": "https://example.com/album"
+        }
+      ]
+    },
+    {
+      "date": "2027-03-06",
+      "city": "Lisbon",
+      "title": "Belém",
+      "stops": [
+        {
+          "name": "Belém Tower",
+          "location": "Belém Tower Lisbon",
+          "coords": [38.6916, -9.216]
+        }
+      ],
+      "legs": []
+    }
+  ],
+  "bookings": [
+    {
+      "id": "flight-out",
+      "type": "flight",
+      "title": "Dublin → Lisbon",
+      "date": "2027-03-05",
+      "note": "Do not put real booking references here: this file is public."
+    },
+    {
+      "id": "hotel",
+      "type": "hotel",
+      "title": "Example Hotel",
+      "date": "2027-03-05",
+      "endDate": "2027-03-06",
+      "location": "Example Hotel Lisbon"
+    }
+  ],
+  "budget": {
+    "currency": "EUR",
+    "estimates": [
+      {
+        "category": "Hotel",
+        "low": 100,
+        "high": 150
+      }
+    ],
+    "expenses": [
+      {
+        "description": "Dinner",
+        "amount": 60,
+        "paidBy": "Alex",
+        "splitBetween": [
+          "Alex",
+          "Sam"
+        ]
+      }
+    ]
+  },
+  "photos": []
+}

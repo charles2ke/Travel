@@ -27,6 +27,20 @@ const MODES = {
 
 const REGIONS = ['Africa', 'Asia', 'Europe', 'North America', 'South America', 'Oceania'];
 
+/**
+ * Date each region's entries were last checked against operator websites, as
+ * YYYY-MM-DD. Leave null until someone has actually checked them; the weekly
+ * content check reports regions that are unverified or out of date.
+ */
+const REGION_LAST_VERIFIED = {
+  Africa: null,
+  Asia: null,
+  Europe: null,
+  'North America': null,
+  'South America': null,
+  Oceania: null,
+};
+
 const ADVISORY = 'Check your government\'s travel advisory before planning any travel here.';
 
 function c(name, region, modes, highlights, tip) {
@@ -254,15 +268,17 @@ function normalise(text) {
 }
 
 /**
- * Filter countries by region, transport mode and free-text query.
+ * Filter countries by region, transport mode, free-text query and exact country.
  * @param {Array} data
- * @param {{query?: string, region?: string, mode?: string}} filters
+ * @param {{query?: string, region?: string, mode?: string, country?: string}} filters
  */
-function filterCountries(data, { query = '', region = 'All', mode = 'All' } = {}) {
+function filterCountries(data, { query = '', region = 'All', mode = 'All', country } = {}) {
   const q = normalise(query);
+  const exactCountry = country === undefined ? undefined : normalise(country);
   return data.filter((entry) => {
     if (region !== 'All' && entry.region !== region) return false;
     if (mode !== 'All' && !entry.modes.includes(mode)) return false;
+    if (exactCountry !== undefined && normalise(entry.name) !== exactCountry) return false;
     if (!q) return true;
     const modes = entry.modes.map((key) => `${key} ${MODES[key].label}`).join(' ');
     return normalise(`${entry.name} ${entry.highlights} ${modes}`).includes(q);
@@ -368,6 +384,12 @@ function renderTransportSummary(container, country, guideHref = 'public-transpor
   container.replaceChildren(...children);
 }
 
+/** Describe when the selected region (or every region) was last verified. */
+function freshnessText(region = 'All', dates = REGION_LAST_VERIFIED) {
+  const regions = region === 'All' ? REGIONS : [region];
+  return `Last verified — ${regions.map((name) => `${name}: ${dates[name] || 'not yet verified'}`).join(' · ')}`;
+}
+
 function initTransportPage(doc = document) {
   const grid = doc.getElementById('countryGrid');
   if (!grid) return;
@@ -376,7 +398,10 @@ function initTransportPage(doc = document) {
   const modeSelect = doc.getElementById('modeFilter');
   const count = doc.getElementById('resultCount');
   const empty = doc.getElementById('emptyState');
+  const freshness = doc.getElementById('regionFreshness');
   const sorted = [...TRANSPORT_DATA].sort((a, b) => a.name.localeCompare(b.name));
+  const params = new URLSearchParams(doc.defaultView.location.search);
+  let exactCountry = params.has('country') ? params.get('country') : undefined;
 
   REGIONS.forEach((region) => {
     const option = el('option', null, region);
@@ -394,15 +419,21 @@ function initTransportPage(doc = document) {
       query: search.value,
       region: regionSelect.value,
       mode: modeSelect.value,
+      country: exactCountry,
     });
     grid.replaceChildren(...results.map(renderCard));
     count.textContent = `${results.length} of ${sorted.length} countries`;
     empty.hidden = results.length > 0;
+    if (freshness) freshness.textContent = freshnessText(regionSelect.value);
   }
 
-  search.addEventListener('input', update);
+  search.addEventListener('input', () => {
+    exactCountry = undefined;
+    update();
+  });
   regionSelect.addEventListener('change', update);
   modeSelect.addEventListener('change', update);
+  search.value = exactCountry === undefined ? params.get('q') || '' : exactCountry;
   update();
 }
 
@@ -418,7 +449,9 @@ if (typeof module !== 'undefined' && module.exports) {
   module.exports = {
     MODES,
     REGIONS,
+    REGION_LAST_VERIFIED,
     TRANSPORT_DATA,
+    freshnessText,
     normalise,
     filterCountries,
     mapsLink,

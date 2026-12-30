@@ -1,0 +1,29 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Tito Travel//Trip library//EN
+CALSCALE:GREGORIAN
+X-WR-CALNAME:US East Coast 2026 – day 3
+BEGIN:VEVENT
+UID:us-east-coast-2026-day-3@travel
+DTSTAMP:20260523T000000Z
+DTSTART;VALUE=DATE:20260525
+DTEND;VALUE=DATE:20260526
+TRANSP:TRANSPARENT
+SUMMARY:Day 3: Lower Manhattan + Brooklyn Bridge
+LOCATION:New York City
+DESCRIPTION:The bridge walk at golden hour is worth it.\n1. Battery Park\n2
+ . Statue of Liberty and Ellis Island\n3. Walk Wall Street\n4. Lunch at Joe
+ ’s Pizza\n5. 9/11 Memorial area\n6. Brooklyn Bridge walk at sunset\n7. C
+ asual bite at Shake Shack
+END:VEVENT
+BEGIN:VEVENT
+UID:us-east-coast-2026-booking-hotel-midtown@travel
+DTSTAMP:20260523T000000Z
+DTSTART;VALUE=DATE:20260523
+DTEND;VALUE=DATE:20260526
+TRANSP:TRANSPARENT
+SUMMARY:DoubleTree by Hilton New York Midtown Fifth Ave
+LOCATION:DoubleTree by Hilton New York Midtown Fifth Ave
+DESCRIPTION:Check-in 15:00 · Check-out 12:00
+END:VEVENT
+END:VCALENDAR

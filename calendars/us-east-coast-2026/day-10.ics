@@ -1,0 +1,26 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Tito Travel//Trip library//EN
+CALSCALE:GREGORIAN
+X-WR-CALNAME:US East Coast 2026 – day 10
+BEGIN:VEVENT
+UID:us-east-coast-2026-day-10@travel
+DTSTAMP:20260523T000000Z
+DTSTART;VALUE=DATE:20260601
+DTEND;VALUE=DATE:20260602
+TRANSP:TRANSPARENT
+SUMMARY:Day 10: Fly home
+LOCATION:New York City
+DESCRIPTION:Simple final morning. Skip the subway on departure day.\n1. Eas
+ y breakfast near the hotel\n2. Pack and check out
+END:VEVENT
+BEGIN:VEVENT
+UID:us-east-coast-2026-day-10-leg-2@travel
+DTSTAMP:20260523T000000Z
+DTSTART:20260602T020500Z
+SUMMARY:Flight JFK Terminal 4 → Dublin Airport
+LOCATION:JFK Terminal 4
+DESCRIPTION:Delta\nBooking: Delta New York JFK → Dublin\nBooking date: 20
+ 26-06-01\nDeparts 22:05 ET\, JFK Terminal 4
+END:VEVENT
+END:VCALENDAR

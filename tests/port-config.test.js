@@ -16,6 +16,11 @@ describe('default localhost port configuration', () => {
     expect(pkg.scripts.serve).not.toContain('--listen 3000');
   });
 
+  test('site package includes the serve.json configuration', () => {
+    const pkg = JSON.parse(read('package.json'));
+    expect(pkg.scripts.package).toMatch(/\bserve\.json\b/);
+  });
+
   test('Playwright config uses localhost:1985 for base URL and web server', () => {
     const cfg = read('playwright.config.js');
     expect(cfg).toContain("baseURL: 'http://localhost:1985'");

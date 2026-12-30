@@ -1,0 +1,38 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Tito Travel//Trip library//EN
+CALSCALE:GREGORIAN
+X-WR-CALNAME:US East Coast 2026 – day 1
+BEGIN:VEVENT
+UID:us-east-coast-2026-day-1@travel
+DTSTAMP:20260523T000000Z
+DTSTART;VALUE=DATE:20260523
+DTEND;VALUE=DATE:20260524
+TRANSP:TRANSPARENT
+SUMMARY:Day 1: Arrival in NYC
+LOCATION:New York City
+DESCRIPTION:Keep the evening easy and let the city come to you.\n1. Drop ba
+ gs at the hotel\n2. Evening walk around Times Square\n3. Casual dinner nea
+ r Times Square
+END:VEVENT
+BEGIN:VEVENT
+UID:us-east-coast-2026-day-1-leg-1@travel
+DTSTAMP:20260523T000000Z
+DTSTART:20260523T194900Z
+SUMMARY:Arrive: Flight Dublin Airport → JFK Terminal 4
+LOCATION:JFK Terminal 4
+DESCRIPTION:Delta. US preclearance is completed in Dublin before departure.
+ \nBooking: Delta Dublin → New York JFK\nBooking date: 2026-05-23\nLands 
+ 15:49 ET\, JFK Terminal 4
+END:VEVENT
+BEGIN:VEVENT
+UID:us-east-coast-2026-booking-hotel-midtown@travel
+DTSTAMP:20260523T000000Z
+DTSTART;VALUE=DATE:20260523
+DTEND;VALUE=DATE:20260526
+TRANSP:TRANSPARENT
+SUMMARY:DoubleTree by Hilton New York Midtown Fifth Ave
+LOCATION:DoubleTree by Hilton New York Midtown Fifth Ave
+DESCRIPTION:Check-in 15:00 · Check-out 12:00
+END:VEVENT
+END:VCALENDAR

@@ -1,6 +1,11 @@
 const body = document.body;
 const toggle = document.getElementById('themeToggle');
-const savedTheme = localStorage.getItem('trip-theme');
+let savedTheme = null;
+try {
+  savedTheme = localStorage.getItem('trip-theme');
+} catch {
+  // Storage can be blocked; the rest of the page should still initialize.
+}
 if (savedTheme === 'dark') {
   body.classList.add('dark');
   if (toggle) toggle.textContent = '☀️';
@@ -9,7 +14,11 @@ if (toggle) {
   toggle.addEventListener('click', () => {
     body.classList.toggle('dark');
     const isDark = body.classList.contains('dark');
-    localStorage.setItem('trip-theme', isDark ? 'dark' : 'light');
+    try {
+      localStorage.setItem('trip-theme', isDark ? 'dark' : 'light');
+    } catch {
+      // Theme changes may remain in-memory when storage is blocked.
+    }
     toggle.textContent = isDark ? '☀️' : '🌙';
   });
 }
@@ -20,18 +29,40 @@ const collapseBtn = document.getElementById('collapseAll');
 if (expandBtn) expandBtn.addEventListener('click', () => dayDetails.forEach(d => d.open = true));
 if (collapseBtn) collapseBtn.addEventListener('click', () => dayDetails.forEach(d => d.open = false));
 
+// Print every day in full, then restore what was collapsed.
+let closedForPrint = [];
+window.addEventListener('beforeprint', () => {
+  closedForPrint = Array.from(document.querySelectorAll('details:not([open])'));
+  closedForPrint.forEach(d => d.open = true);
+});
+window.addEventListener('afterprint', () => {
+  closedForPrint.forEach(d => d.open = false);
+  closedForPrint = [];
+});
+
 const menuButton = document.getElementById('daysMenuButton');
 const menuPanel = document.getElementById('daysMenuPanel');
 if (menuButton && menuPanel) {
+  const setMenuOpen = (open) => {
+    menuPanel.classList.toggle('open', open);
+    menuButton.setAttribute('aria-expanded', String(open));
+  };
+  setMenuOpen(menuPanel.classList.contains('open'));
   menuButton.addEventListener('click', (e) => {
     e.preventDefault();
     e.stopPropagation();
-    menuPanel.classList.toggle('open');
+    setMenuOpen(!menuPanel.classList.contains('open'));
   });
   document.addEventListener('click', (e) => {
-    if (!e.target.closest('.menu-wrap')) menuPanel.classList.remove('open');
+    if (!e.target.closest('.menu-wrap')) setMenuOpen(false);
   });
-  menuPanel.querySelectorAll('a').forEach(a => a.addEventListener('click', () => menuPanel.classList.remove('open')));
+  menuPanel.querySelectorAll('a').forEach(a => a.addEventListener('click', () => setMenuOpen(false)));
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && menuPanel.classList.contains('open')) {
+      setMenuOpen(false);
+      menuButton.focus();
+    }
+  });
 }
 
 function updateTopClocks() {
@@ -200,12 +231,15 @@ document.querySelectorAll('#daysMenuPanel a[href^="#day"]').forEach((link) => {
   });
 });
 
-window.addEventListener('hashchange', () => {
-  const target = document.querySelector(window.location.hash);
-  if (target && target.classList.contains('day-section')) {
-    setFabCurrentDayFromCard(target);
-  }
-});
+// Open a collapsed day when a link or search result points at it.
+function showHashTarget() {
+  const target = document.getElementById(window.location.hash.slice(1));
+  const details = target?.closest('details');
+  if (details) details.open = true;
+  if (target?.classList.contains('day-section')) setFabCurrentDayFromCard(target);
+}
+window.addEventListener('hashchange', showHashTarget);
+showHashTarget();
 
 
 

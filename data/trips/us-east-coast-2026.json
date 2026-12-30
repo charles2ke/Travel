@@ -1,0 +1,602 @@
+{
+  "title": "US East Coast 2026",
+  "icon": "🗽",
+  "summary": "Ten days by plane and train from Dublin to New York, Washington DC and Boston.",
+  "startDate": "2026-05-23",
+  "endDate": "2026-06-01",
+  "timezone": "America/New_York",
+  "travellers": [
+    "Tito",
+    "Kanika"
+  ],
+  "cities": [
+    "New York City",
+    "Washington DC",
+    "Boston"
+  ],
+  "countries": [
+    "United States"
+  ],
+  "guide": {
+    "label": "Illustrated guide with packing list",
+    "url": "us-east-coast-itinerary-day6-rebalanced-museum.html"
+  },
+  "lastVerified": null,
+  "days": [
+    {
+      "date": "2026-05-23",
+      "city": "New York City",
+      "title": "Arrival in NYC",
+      "note": "Keep the evening easy and let the city come to you.",
+      "stops": [
+        {
+          "name": "Drop bags at the hotel",
+          "location": "DoubleTree by Hilton New York Midtown Fifth Ave",
+          "coords": [40.7597, -73.9775]
+        },
+        {
+          "name": "Evening walk around Times Square",
+          "location": "Times Square New York",
+          "coords": [40.758, -73.9855]
+        },
+        {
+          "name": "Casual dinner near Times Square"
+        }
+      ],
+      "legs": [
+        {
+          "mode": "flight",
+          "from": "Dublin Airport",
+          "to": "JFK Terminal 4",
+          "arrive": "15:49",
+          "booking": "flight-out",
+          "note": "Delta. US preclearance is completed in Dublin before departure."
+        },
+        {
+          "mode": "taxi",
+          "from": "JFK Terminal 4",
+          "to": "DoubleTree by Hilton New York Midtown Fifth Ave",
+          "note": "Taxi or Uber."
+        }
+      ]
+    },
+    {
+      "date": "2026-05-24",
+      "city": "New York City",
+      "title": "Central Park + Midtown",
+      "note": "One of the strongest sightseeing days: park, museum, skyline.",
+      "stops": [
+        {
+          "name": "Morning walk in Central Park",
+          "location": "Central Park New York",
+          "coords": [40.7829, -73.9654]
+        },
+        {
+          "name": "Brunch at Jack’s Wife Freda",
+          "location": "Jack's Wife Freda New York",
+          "note": "Walk-in"
+        },
+        {
+          "name": "The Met",
+          "location": "Metropolitan Museum of Art New York",
+          "coords": [40.7794, -73.9632]
+        },
+        {
+          "name": "Sunset at Top of the Rock",
+          "location": "Top of the Rock New York",
+          "coords": [40.7593, -73.9794]
+        }
+      ],
+      "legs": [
+        {
+          "mode": "walk",
+          "from": "DoubleTree by Hilton New York Midtown Fifth Ave",
+          "to": "Central Park"
+        },
+        {
+          "mode": "metro",
+          "from": "Upper East Side",
+          "to": "Midtown",
+          "note": "4/5/6 if needed; mostly walking during the day."
+        }
+      ]
+    },
+    {
+      "date": "2026-05-25",
+      "city": "New York City",
+      "title": "Lower Manhattan + Brooklyn Bridge",
+      "note": "The bridge walk at golden hour is worth it.",
+      "stops": [
+        {
+          "name": "Battery Park",
+          "location": "Battery Park New York",
+          "coords": [40.7033, -74.017],
+          "note": "Security is similar to an airport; book a morning slot."
+        },
+        {
+          "name": "Statue of Liberty and Ellis Island",
+          "location": "Statue City Cruises Battery Park",
+          "coords": [40.6892, -74.0445],
+          "travel": "Statue City Cruises ferry from Battery Park"
+        },
+        {
+          "name": "Walk Wall Street",
+          "location": "Wall Street New York",
+          "coords": [40.7069, -74.0113],
+          "travel": "Ferry back to Battery Park, then walk"
+        },
+        {
+          "name": "Lunch at Joe’s Pizza",
+          "location": "Joe's Pizza New York",
+          "note": "No reservation"
+        },
+        {
+          "name": "9/11 Memorial area",
+          "location": "9/11 Memorial New York",
+          "coords": [40.7115, -74.0134]
+        },
+        {
+          "name": "Brooklyn Bridge walk at sunset",
+          "location": "Brooklyn Bridge New York",
+          "coords": [40.7061, -73.9969]
+        },
+        {
+          "name": "Casual bite at Shake Shack",
+          "location": "Shake Shack New York",
+          "note": "No reservation"
+        }
+      ],
+      "legs": [
+        {
+          "mode": "metro",
+          "from": "Midtown",
+          "to": "South Ferry or Bowling Green",
+          "note": "1 to South Ferry, or 4/5 to Bowling Green."
+        },
+        {
+          "mode": "metro",
+          "from": "Brooklyn Bridge–City Hall",
+          "to": "Midtown",
+          "note": "4/5/6"
+        }
+      ]
+    },
+    {
+      "date": "2026-05-26",
+      "city": "NYC → Washington DC",
+      "title": "Birthday",
+      "note": "The afternoon train leaves good time for dinner in Georgetown.",
+      "stops": [
+        {
+          "name": "Birthday brunch at Balthazar",
+          "location": "Balthazar New York",
+          "coords": [40.7226, -73.9982],
+          "note": "Reserve"
+        },
+        {
+          "name": "Walk the High Line",
+          "location": "High Line New York",
+          "coords": [40.748, -74.0048]
+        },
+        {
+          "name": "Penn Station",
+          "location": "Penn Station New York",
+          "coords": [40.7506, -73.9935]
+        },
+        {
+          "name": "Union Station",
+          "location": "Union Station Washington DC",
+          "coords": [38.8977, -77.0063]
+        },
+        {
+          "name": "Check in and freshen up",
+          "location": "Windsor Inn Hotel Washington DC",
+          "coords": [38.9148, -77.0366]
+        },
+        {
+          "name": "Birthday dinner at Filomena Ristorante",
+          "location": "Filomena Ristorante Washington DC",
+          "coords": [38.9045, -77.0626],
+          "note": "Reserve"
+        }
+      ],
+      "legs": [
+        {
+          "mode": "metro",
+          "from": "DoubleTree by Hilton New York Midtown Fifth Ave",
+          "to": "SoHo"
+        },
+        {
+          "mode": "train",
+          "from": "Penn Station (NYC)",
+          "to": "Union Station (Washington DC)",
+          "depart": "15:00",
+          "arrive": "18:30",
+          "booking": "train-nyc-dc",
+          "note": "Amtrak. Expected arrival about 18:00–18:30; the later time is used here."
+        },
+        {
+          "mode": "taxi",
+          "from": "Hotel",
+          "to": "Georgetown",
+          "note": "Uber"
+        }
+      ]
+    },
+    {
+      "date": "2026-05-27",
+      "city": "Washington DC",
+      "title": "National Mall monuments",
+      "note": "Easy walking day. The monuments work best at a slower pace.",
+      "stops": [
+        {
+          "name": "Washington Monument",
+          "location": "Washington Monument",
+          "coords": [38.8895, -77.0353]
+        },
+        {
+          "name": "World War II Memorial",
+          "location": "World War II Memorial Washington DC",
+          "coords": [38.8894, -77.0405]
+        },
+        {
+          "name": "Lincoln Memorial",
+          "location": "Lincoln Memorial",
+          "coords": [38.8893, -77.0502]
+        },
+        {
+          "name": "Dinner at Old Ebbitt Grill",
+          "location": "Old Ebbitt Grill Washington DC",
+          "coords": [38.898, -77.0334],
+          "note": "Reservation recommended"
+        }
+      ],
+      "legs": [
+        {
+          "mode": "metro",
+          "from": "Hotel",
+          "to": "Smithsonian",
+          "note": "Blue/Orange/Silver, then mostly walking."
+        }
+      ]
+    },
+    {
+      "date": "2026-05-28",
+      "city": "Washington DC → Boston",
+      "title": "DC → Boston",
+      "note": "Museum in the morning, lighter afternoon, comfortable airport buffer.",
+      "stops": [
+        {
+          "name": "Breakfast near the hotel",
+          "location": "Windsor Inn Hotel Washington DC",
+          "coords": [38.9148, -77.0366],
+          "note": "Leave around 10:15"
+        },
+        {
+          "name": "National Air and Space Museum",
+          "location": "Smithsonian National Air and Space Museum Washington DC",
+          "coords": [38.8882, -77.0199],
+          "time": "11:00"
+        },
+        {
+          "name": "Washington Monument / White House walk",
+          "location": "Washington Monument",
+          "coords": [38.8895, -77.0353],
+          "note": "Only if energy is good; lunch near the National Mall first."
+        },
+        {
+          "name": "Collect bags at the hotel",
+          "location": "Windsor Inn Hotel Washington DC",
+          "coords": [38.9148, -77.0366]
+        },
+        {
+          "name": "Ronald Reagan Washington National Airport",
+          "location": "Ronald Reagan Washington National Airport",
+          "coords": [38.8512, -77.0402]
+        }
+      ],
+      "legs": [
+        {
+          "mode": "taxi",
+          "from": "Hotel",
+          "to": "Ronald Reagan Washington National Airport"
+        },
+        {
+          "mode": "flight",
+          "from": "Washington DC",
+          "to": "Boston",
+          "depart": "21:00",
+          "arrive": "22:30",
+          "booking": "flight-dc-boston",
+          "note": "JetBlue. Arrival time is approximate."
+        },
+        {
+          "mode": "taxi",
+          "from": "Boston airport",
+          "to": "Ramada by Wyndham Boston",
+          "note": "Uber"
+        }
+      ]
+    },
+    {
+      "date": "2026-05-29",
+      "city": "Boston",
+      "title": "Freedom Trail + Harvard",
+      "note": "Boston gives the trip breathing room after NYC and DC.",
+      "stops": [
+        {
+          "name": "Boston Common",
+          "location": "Boston Common",
+          "coords": [42.355, -71.0656]
+        },
+        {
+          "name": "Follow the Freedom Trail",
+          "location": "Freedom Trail Boston"
+        },
+        {
+          "name": "Harvard in Cambridge",
+          "location": "Harvard University Cambridge MA",
+          "coords": [42.3744, -71.1169],
+          "travel": "Red Line to Harvard and back"
+        },
+        {
+          "name": "Seafood dinner at Row 34",
+          "location": "Row 34 Boston",
+          "coords": [42.3489, -71.0476],
+          "note": "Reserve. Lobster roll + clam chowder."
+        }
+      ],
+      "legs": [
+        {
+          "mode": "metro",
+          "from": "Ramada by Wyndham Boston",
+          "to": "Downtown Boston",
+          "note": "Red Line or Uber."
+        },
+        {
+          "mode": "taxi",
+          "from": "Row 34",
+          "to": "Ramada by Wyndham Boston",
+          "note": "Uber is easiest after dinner."
+        }
+      ]
+    },
+    {
+      "date": "2026-05-30",
+      "city": "Boston → New York City",
+      "title": "Back to NYC",
+      "note": "Slow Boston morning, relaxed evening in New York.",
+      "stops": [
+        {
+          "name": "Breakfast at Tatte Bakery & Cafe",
+          "location": "Tatte Bakery Boston",
+          "note": "Walk-in"
+        },
+        {
+          "name": "Boston South Station",
+          "location": "South Station Boston",
+          "coords": [42.3519, -71.0552],
+          "note": "Arrive about 12:30"
+        },
+        {
+          "name": "Penn Station",
+          "location": "Penn Station New York",
+          "coords": [40.7506, -73.9935]
+        },
+        {
+          "name": "Dinner at RH Rooftop Restaurant",
+          "location": "RH Rooftop Restaurant New York",
+          "coords": [40.7397, -74.006],
+          "note": "Reserve"
+        },
+        {
+          "name": "Hudson River walk"
+        }
+      ],
+      "legs": [
+        {
+          "mode": "train",
+          "from": "Boston South Station",
+          "to": "Penn Station (NYC)",
+          "depart": "13:10",
+          "arrive": "16:45",
+          "booking": "train-boston-nyc",
+          "note": "Amtrak. Arrival time is approximate."
+        },
+        {
+          "mode": "taxi",
+          "from": "Penn Station (NYC)",
+          "to": "AMTD Tribeca Hotel",
+          "note": "Taxi or subway."
+        }
+      ]
+    },
+    {
+      "date": "2026-05-31",
+      "city": "New York City",
+      "title": "SoHo shopping day",
+      "note": "This is the shopping block. Keep it focused and enjoyable.",
+      "stops": [
+        {
+          "name": "Uniqlo SoHo",
+          "location": "Uniqlo SoHo New York",
+          "coords": [40.7234, -73.9985]
+        },
+        {
+          "name": "Nike SoHo",
+          "location": "Nike SoHo New York",
+          "coords": [40.7229, -73.999]
+        },
+        {
+          "name": "Zara SoHo",
+          "location": "Zara SoHo New York",
+          "coords": [40.7222, -73.9998]
+        },
+        {
+          "name": "Prince Street stroll"
+        },
+        {
+          "name": "Lululemon SoHo",
+          "location": "Lululemon SoHo New York"
+        },
+        {
+          "name": "Sephora SoHo",
+          "location": "Sephora SoHo New York"
+        },
+        {
+          "name": "Brunch or lunch at The Smith",
+          "location": "The Smith New York",
+          "note": "Reservation optional"
+        },
+        {
+          "name": "Broadway show",
+          "note": "Optional"
+        }
+      ],
+      "legs": [
+        {
+          "mode": "walk",
+          "from": "AMTD Tribeca Hotel",
+          "to": "SoHo",
+          "note": "Walk the entire SoHo route."
+        }
+      ]
+    },
+    {
+      "date": "2026-06-01",
+      "city": "New York City",
+      "title": "Fly home",
+      "note": "Simple final morning. Skip the subway on departure day.",
+      "stops": [
+        {
+          "name": "Easy breakfast near the hotel"
+        },
+        {
+          "name": "Pack and check out",
+          "location": "AMTD Tribeca Hotel"
+        }
+      ],
+      "legs": [
+        {
+          "mode": "taxi",
+          "from": "AMTD Tribeca Hotel",
+          "to": "JFK Terminal 4",
+          "note": "Leave the hotel about 18:45–19:15."
+        },
+        {
+          "mode": "flight",
+          "from": "JFK Terminal 4",
+          "to": "Dublin Airport",
+          "depart": "22:05",
+          "booking": "flight-home",
+          "note": "Delta"
+        }
+      ]
+    }
+  ],
+  "bookings": [
+    {
+      "id": "flight-out",
+      "type": "flight",
+      "title": "Delta Dublin → New York JFK",
+      "date": "2026-05-23",
+      "note": "Lands 15:49 ET, JFK Terminal 4"
+    },
+    {
+      "id": "hotel-midtown",
+      "type": "hotel",
+      "title": "DoubleTree by Hilton New York Midtown Fifth Ave",
+      "date": "2026-05-23",
+      "endDate": "2026-05-26",
+      "location": "DoubleTree by Hilton New York Midtown Fifth Ave",
+      "note": "Check-in 15:00 · Check-out 12:00"
+    },
+    {
+      "id": "train-nyc-dc",
+      "type": "train",
+      "title": "Amtrak New York → Washington DC",
+      "date": "2026-05-26",
+      "note": "Departs 15:00, Penn Station"
+    },
+    {
+      "id": "hotel-dc",
+      "type": "hotel",
+      "title": "Windsor Inn Hotel",
+      "date": "2026-05-26",
+      "endDate": "2026-05-28",
+      "location": "Windsor Inn Hotel Washington DC",
+      "note": "Check-in 16:00 · Check-out 11:00"
+    },
+    {
+      "id": "flight-dc-boston",
+      "type": "flight",
+      "title": "JetBlue Washington DC → Boston",
+      "date": "2026-05-28",
+      "note": "Departs 21:00"
+    },
+    {
+      "id": "hotel-boston",
+      "type": "hotel",
+      "title": "Ramada by Wyndham Boston",
+      "date": "2026-05-28",
+      "endDate": "2026-05-30",
+      "location": "Ramada by Wyndham Boston",
+      "note": "Check-in 15:00 · Check-out 11:00"
+    },
+    {
+      "id": "train-boston-nyc",
+      "type": "train",
+      "title": "Amtrak Boston → New York",
+      "date": "2026-05-30",
+      "note": "Departs 13:10, South Station"
+    },
+    {
+      "id": "hotel-tribeca",
+      "type": "hotel",
+      "title": "AMTD Tribeca Hotel",
+      "date": "2026-05-30",
+      "endDate": "2026-06-01",
+      "location": "AMTD Tribeca Hotel",
+      "note": "Check-in 15:00 · Check-out 12:00"
+    },
+    {
+      "id": "flight-home",
+      "type": "flight",
+      "title": "Delta New York JFK → Dublin",
+      "date": "2026-06-01",
+      "note": "Departs 22:05 ET, JFK Terminal 4"
+    }
+  ],
+  "budget": {
+    "currency": "USD",
+    "estimates": [
+      {
+        "category": "Hotels",
+        "low": 1950,
+        "high": 2800
+      },
+      {
+        "category": "Amtrak trains",
+        "low": 160,
+        "high": 300
+      },
+      {
+        "category": "Food",
+        "low": 900,
+        "high": 1400
+      },
+      {
+        "category": "Local transport",
+        "low": 120,
+        "high": 160
+      },
+      {
+        "category": "Activities",
+        "low": 180,
+        "high": 350
+      }
+    ],
+    "expenses": []
+  },
+  "photos": []
+}

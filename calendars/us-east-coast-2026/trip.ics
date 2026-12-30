@@ -1,0 +1,226 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Tito Travel//Trip library//EN
+CALSCALE:GREGORIAN
+X-WR-CALNAME:US East Coast 2026
+BEGIN:VEVENT
+UID:us-east-coast-2026-day-1@travel
+DTSTAMP:20260523T000000Z
+DTSTART;VALUE=DATE:20260523
+DTEND;VALUE=DATE:20260524
+TRANSP:TRANSPARENT
+SUMMARY:Day 1: Arrival in NYC
+LOCATION:New York City
+DESCRIPTION:Keep the evening easy and let the city come to you.\n1. Drop ba
+ gs at the hotel\n2. Evening walk around Times Square\n3. Casual dinner nea
+ r Times Square
+END:VEVENT
+BEGIN:VEVENT
+UID:us-east-coast-2026-day-1-leg-1@travel
+DTSTAMP:20260523T000000Z
+DTSTART:20260523T194900Z
+SUMMARY:Arrive: Flight Dublin Airport → JFK Terminal 4
+LOCATION:JFK Terminal 4
+DESCRIPTION:Delta. US preclearance is completed in Dublin before departure.
+ \nBooking: Delta Dublin → New York JFK\nBooking date: 2026-05-23\nLands 
+ 15:49 ET\, JFK Terminal 4
+END:VEVENT
+BEGIN:VEVENT
+UID:us-east-coast-2026-booking-hotel-midtown@travel
+DTSTAMP:20260523T000000Z
+DTSTART;VALUE=DATE:20260523
+DTEND;VALUE=DATE:20260526
+TRANSP:TRANSPARENT
+SUMMARY:DoubleTree by Hilton New York Midtown Fifth Ave
+LOCATION:DoubleTree by Hilton New York Midtown Fifth Ave
+DESCRIPTION:Check-in 15:00 · Check-out 12:00
+END:VEVENT
+BEGIN:VEVENT
+UID:us-east-coast-2026-day-2@travel
+DTSTAMP:20260523T000000Z
+DTSTART;VALUE=DATE:20260524
+DTEND;VALUE=DATE:20260525
+TRANSP:TRANSPARENT
+SUMMARY:Day 2: Central Park + Midtown
+LOCATION:New York City
+DESCRIPTION:One of the strongest sightseeing days: park\, museum\, skyline.
+ \n1. Morning walk in Central Park\n2. Brunch at Jack’s Wife Freda\n3. Th
+ e Met\n4. Sunset at Top of the Rock
+END:VEVENT
+BEGIN:VEVENT
+UID:us-east-coast-2026-day-3@travel
+DTSTAMP:20260523T000000Z
+DTSTART;VALUE=DATE:20260525
+DTEND;VALUE=DATE:20260526
+TRANSP:TRANSPARENT
+SUMMARY:Day 3: Lower Manhattan + Brooklyn Bridge
+LOCATION:New York City
+DESCRIPTION:The bridge walk at golden hour is worth it.\n1. Battery Park\n2
+ . Statue of Liberty and Ellis Island\n3. Walk Wall Street\n4. Lunch at Joe
+ ’s Pizza\n5. 9/11 Memorial area\n6. Brooklyn Bridge walk at sunset\n7. C
+ asual bite at Shake Shack
+END:VEVENT
+BEGIN:VEVENT
+UID:us-east-coast-2026-day-4@travel
+DTSTAMP:20260523T000000Z
+DTSTART;VALUE=DATE:20260526
+DTEND;VALUE=DATE:20260527
+TRANSP:TRANSPARENT
+SUMMARY:Day 4: Birthday
+LOCATION:NYC → Washington DC
+DESCRIPTION:The afternoon train leaves good time for dinner in Georgetown.\
+ n1. Birthday brunch at Balthazar\n2. Walk the High Line\n3. Penn Station\n
+ 4. Union Station\n5. Check in and freshen up\n6. Birthday dinner at Filome
+ na Ristorante
+END:VEVENT
+BEGIN:VEVENT
+UID:us-east-coast-2026-day-4-leg-2@travel
+DTSTAMP:20260523T000000Z
+DTSTART:20260526T190000Z
+DTEND:20260526T223000Z
+SUMMARY:Train Penn Station (NYC) → Union Station (Washington DC)
+LOCATION:Penn Station (NYC)
+DESCRIPTION:Amtrak. Expected arrival about 18:00–18:30\; the later time i
+ s used here.\nBooking: Amtrak New York → Washington DC\nBooking date: 20
+ 26-05-26\nDeparts 15:00\, Penn Station
+END:VEVENT
+BEGIN:VEVENT
+UID:us-east-coast-2026-booking-hotel-dc@travel
+DTSTAMP:20260523T000000Z
+DTSTART;VALUE=DATE:20260526
+DTEND;VALUE=DATE:20260528
+TRANSP:TRANSPARENT
+SUMMARY:Windsor Inn Hotel
+LOCATION:Windsor Inn Hotel Washington DC
+DESCRIPTION:Check-in 16:00 · Check-out 11:00
+END:VEVENT
+BEGIN:VEVENT
+UID:us-east-coast-2026-day-5@travel
+DTSTAMP:20260523T000000Z
+DTSTART;VALUE=DATE:20260527
+DTEND;VALUE=DATE:20260528
+TRANSP:TRANSPARENT
+SUMMARY:Day 5: National Mall monuments
+LOCATION:Washington DC
+DESCRIPTION:Easy walking day. The monuments work best at a slower pace.\n1.
+  Washington Monument\n2. World War II Memorial\n3. Lincoln Memorial\n4. Di
+ nner at Old Ebbitt Grill
+END:VEVENT
+BEGIN:VEVENT
+UID:us-east-coast-2026-day-6@travel
+DTSTAMP:20260523T000000Z
+DTSTART;VALUE=DATE:20260528
+DTEND;VALUE=DATE:20260529
+TRANSP:TRANSPARENT
+SUMMARY:Day 6: DC → Boston
+LOCATION:Washington DC → Boston
+DESCRIPTION:Museum in the morning\, lighter afternoon\, comfortable airport
+  buffer.\n1. Breakfast near the hotel\n2. 11:00 National Air and Space Mus
+ eum\n3. Washington Monument / White House walk\n4. Collect bags at the hot
+ el\n5. Ronald Reagan Washington National Airport
+END:VEVENT
+BEGIN:VEVENT
+UID:us-east-coast-2026-day-6-stop-2@travel
+DTSTAMP:20260523T000000Z
+DTSTART:20260528T150000Z
+SUMMARY:National Air and Space Museum
+LOCATION:Smithsonian National Air and Space Museum Washington DC
+END:VEVENT
+BEGIN:VEVENT
+UID:us-east-coast-2026-day-6-leg-2@travel
+DTSTAMP:20260523T000000Z
+DTSTART:20260529T010000Z
+DTEND:20260529T023000Z
+SUMMARY:Flight Washington DC → Boston
+LOCATION:Washington DC
+DESCRIPTION:JetBlue. Arrival time is approximate.\nBooking: JetBlue Washing
+ ton DC → Boston\nBooking date: 2026-05-28\nDeparts 21:00
+END:VEVENT
+BEGIN:VEVENT
+UID:us-east-coast-2026-booking-hotel-boston@travel
+DTSTAMP:20260523T000000Z
+DTSTART;VALUE=DATE:20260528
+DTEND;VALUE=DATE:20260530
+TRANSP:TRANSPARENT
+SUMMARY:Ramada by Wyndham Boston
+LOCATION:Ramada by Wyndham Boston
+DESCRIPTION:Check-in 15:00 · Check-out 11:00
+END:VEVENT
+BEGIN:VEVENT
+UID:us-east-coast-2026-day-7@travel
+DTSTAMP:20260523T000000Z
+DTSTART;VALUE=DATE:20260529
+DTEND;VALUE=DATE:20260530
+TRANSP:TRANSPARENT
+SUMMARY:Day 7: Freedom Trail + Harvard
+LOCATION:Boston
+DESCRIPTION:Boston gives the trip breathing room after NYC and DC.\n1. Bost
+ on Common\n2. Follow the Freedom Trail\n3. Harvard in Cambridge\n4. Seafoo
+ d dinner at Row 34
+END:VEVENT
+BEGIN:VEVENT
+UID:us-east-coast-2026-day-8@travel
+DTSTAMP:20260523T000000Z
+DTSTART;VALUE=DATE:20260530
+DTEND;VALUE=DATE:20260531
+TRANSP:TRANSPARENT
+SUMMARY:Day 8: Back to NYC
+LOCATION:Boston → New York City
+DESCRIPTION:Slow Boston morning\, relaxed evening in New York.\n1. Breakfas
+ t at Tatte Bakery & Cafe\n2. Boston South Station\n3. Penn Station\n4. Din
+ ner at RH Rooftop Restaurant\n5. Hudson River walk
+END:VEVENT
+BEGIN:VEVENT
+UID:us-east-coast-2026-day-8-leg-1@travel
+DTSTAMP:20260523T000000Z
+DTSTART:20260530T171000Z
+DTEND:20260530T204500Z
+SUMMARY:Train Boston South Station → Penn Station (NYC)
+LOCATION:Boston South Station
+DESCRIPTION:Amtrak. Arrival time is approximate.\nBooking: Amtrak Boston 
+ → New York\nBooking date: 2026-05-30\nDeparts 13:10\, South Station
+END:VEVENT
+BEGIN:VEVENT
+UID:us-east-coast-2026-booking-hotel-tribeca@travel
+DTSTAMP:20260523T000000Z
+DTSTART;VALUE=DATE:20260530
+DTEND;VALUE=DATE:20260601
+TRANSP:TRANSPARENT
+SUMMARY:AMTD Tribeca Hotel
+LOCATION:AMTD Tribeca Hotel
+DESCRIPTION:Check-in 15:00 · Check-out 12:00
+END:VEVENT
+BEGIN:VEVENT
+UID:us-east-coast-2026-day-9@travel
+DTSTAMP:20260523T000000Z
+DTSTART;VALUE=DATE:20260531
+DTEND;VALUE=DATE:20260601
+TRANSP:TRANSPARENT
+SUMMARY:Day 9: SoHo shopping day
+LOCATION:New York City
+DESCRIPTION:This is the shopping block. Keep it focused and enjoyable.\n1. 
+ Uniqlo SoHo\n2. Nike SoHo\n3. Zara SoHo\n4. Prince Street stroll\n5. Lulul
+ emon SoHo\n6. Sephora SoHo\n7. Brunch or lunch at The Smith\n8. Broadway s
+ how
+END:VEVENT
+BEGIN:VEVENT
+UID:us-east-coast-2026-day-10@travel
+DTSTAMP:20260523T000000Z
+DTSTART;VALUE=DATE:20260601
+DTEND;VALUE=DATE:20260602
+TRANSP:TRANSPARENT
+SUMMARY:Day 10: Fly home
+LOCATION:New York City
+DESCRIPTION:Simple final morning. Skip the subway on departure day.\n1. Eas
+ y breakfast near the hotel\n2. Pack and check out
+END:VEVENT
+BEGIN:VEVENT
+UID:us-east-coast-2026-day-10-leg-2@travel
+DTSTAMP:20260523T000000Z
+DTSTART:20260602T020500Z
+SUMMARY:Flight JFK Terminal 4 → Dublin Airport
+LOCATION:JFK Terminal 4
+DESCRIPTION:Delta\nBooking: Delta New York JFK → Dublin\nBooking date: 20
+ 26-06-01\nDeparts 22:05 ET\, JFK Terminal 4
+END:VEVENT
+END:VCALENDAR
