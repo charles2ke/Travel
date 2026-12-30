@@ -142,6 +142,12 @@ describe('filterCountries', () => {
     expect(filterCountries(TRANSPORT_DATA, { query: 'japan', region: 'Europe' })).toHaveLength(0);
   });
 
+  test('matches an exact country rather than name or highlight substrings', () => {
+    expect(filterCountries(TRANSPORT_DATA, { country: 'congo' }).map((c) => c.name)).toEqual(['Congo']);
+    expect(filterCountries(TRANSPORT_DATA, { country: 'missing' })).toEqual([]);
+    expect(filterCountries(TRANSPORT_DATA, { country: '' })).toEqual([]);
+  });
+
   test('normalise strips accents and case', () => {
     expect(normalise('  Côte ÉTÉ ')).toBe('cote ete');
   });
@@ -190,6 +196,65 @@ describe('rendering', () => {
     search.dispatchEvent(new Event('input'));
     expect(cards()).toHaveLength(0);
     expect(document.getElementById('emptyState').hidden).toBe(false);
+  });
+});
+
+describe('country deep links', () => {
+  const cards = () => [...document.querySelectorAll('.country-card')].map((card) => card.dataset.country);
+
+  function openGuide(query) {
+    window.history.replaceState({}, '', `/public-transport.html${query}`);
+    const html = fs.readFileSync(HTML, 'utf-8');
+    document.body.innerHTML = html.slice(html.indexOf('<body>') + 6, html.indexOf('<script'));
+    initTransportPage(document);
+  }
+
+  afterEach(() => {
+    window.history.replaceState({}, '', '/');
+  });
+
+  test('country takes precedence over q and matches only the named country', () => {
+    openGuide('?q=Japan&country=congo');
+    expect(document.getElementById('countrySearch').value).toBe('congo');
+    expect(cards()).toEqual(['Congo']);
+    expect(document.getElementById('resultCount').textContent).toBe(`1 of ${TRANSPORT_DATA.length} countries`);
+    const region = document.getElementById('regionFilter');
+    region.value = 'Asia';
+    region.dispatchEvent(new Event('change'));
+    expect(cards()).toEqual([]);
+    region.value = 'Africa';
+    region.dispatchEvent(new Event('change'));
+    expect(cards()).toEqual(['Congo']);
+    const mode = document.getElementById('modeFilter');
+    mode.value = 'metro';
+    mode.dispatchEvent(new Event('change'));
+    expect(cards()).toEqual([]);
+    mode.value = 'rail';
+    mode.dispatchEvent(new Event('change'));
+    expect(cards()).toEqual(['Congo']);
+  });
+
+  test('decodes country names and editing the search restores free-text behavior', () => {
+    openGuide('?country=Democratic%20Republic%20of%20the%20Congo');
+    expect(cards()).toEqual(['Democratic Republic of the Congo']);
+    const search = document.getElementById('countrySearch');
+    search.value = 'congo';
+    search.dispatchEvent(new Event('input'));
+    expect(cards()).toEqual(expect.arrayContaining(['Congo', 'Democratic Republic of the Congo']));
+  });
+
+  test('unknown and empty country parameters show no results', () => {
+    for (const query of ['?country=unknown', '?country=&q=Japan']) {
+      openGuide(query);
+      expect(cards()).toEqual([]);
+      expect(document.getElementById('emptyState').hidden).toBe(false);
+    }
+  });
+
+  test('legacy q links retain free-text searches', () => {
+    openGuide('?q=shinkansen');
+    expect(cards()).toEqual(['Japan']);
+    expect(document.getElementById('countrySearch').value).toBe('shinkansen');
   });
 });
 

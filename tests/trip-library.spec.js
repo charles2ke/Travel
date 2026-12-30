@@ -95,6 +95,9 @@ for (const url of [TRIP, GUIDE]) {
     } else {
       await expect(page.locator('.day-section:not([open])')).toHaveCount(0);
       await expect(page.locator('#day7')).toContainText('Harvard');
+      await expect(page.locator('#day6 .hotel-box')).toBeVisible();
+      await expect(page.locator('#day6 .hotel-box')).toContainText('Windsor Inn Hotel');
+      await expect(page.locator('#day6 .weather-box:not(.hotel-box)').first()).toBeHidden();
     }
     expect((await page.pdf({ format: 'A4' })).length).toBeGreaterThan(20_000);
   });

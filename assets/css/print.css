@@ -4,7 +4,7 @@
 html{color-scheme:light}
 details::details-content{content-visibility:visible;height:auto}
 body{padding:0;background:#fff;color:#000;font-size:11pt;line-height:1.4}
-.stop a[href*="google.com/maps"],.map-link[href="#overview"],.topbar,.fab-container,.fab-top,.photo-modal,.cta-row,.map-links,.screen-only,.day-actions,.weather-box,.image-card,.time-row-3,.countdown-wrap,.helper-row,.trip-status-main,.packing-shortcut,.chevron,.pack-chevron,.day-summary-right{display:none!important}
+.stop a[href*="google.com/maps"],.map-link[href="#overview"],.topbar,.fab-container,.fab-top,.photo-modal,.cta-row,.map-links,.screen-only,.day-actions,.weather-box:not(.hotel-box),.image-card,.time-row-3,.countdown-wrap,.helper-row,.trip-status-main,.packing-shortcut,.chevron,.pack-chevron,.day-summary-right{display:none!important}
 .container{width:100%;max-width:none}
 .card,.mini,.trip-status,.trip-mini,main > section.card{box-shadow:none;background:none}
 .hero,.day-layout,.cards-2,.cards-3{display:block}

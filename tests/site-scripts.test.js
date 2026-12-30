@@ -56,6 +56,73 @@ describe('trip page', () => {
     expect(document.querySelector('input').value).toBe('ABC');
   });
 
+  test('bookings use independent keys and do not overwrite each other', () => {
+    document.body.innerHTML = '<input class="booking-ref" data-booking="hotel"><input class="booking-ref" data-booking="flight">';
+    const values = new Map();
+    const storage = {
+      getItem: jest.fn((key) => values.has(key) ? values.get(key) : null),
+      setItem: jest.fn((key, value) => values.set(key, value)),
+      removeItem: jest.fn((key) => values.delete(key)),
+    };
+    bindBookingReferences(document, storage);
+    const [hotel, flight] = document.querySelectorAll('input');
+    hotel.value = 'HOTEL-REF';
+    hotel.dispatchEvent(new Event('input'));
+    flight.value = 'FLIGHT-REF';
+    flight.dispatchEvent(new Event('input'));
+
+    expect(values.get('trip-refs::hotel')).toBe('HOTEL-REF');
+    expect(values.get('trip-refs::flight')).toBe('FLIGHT-REF');
+  });
+
+  test('legacy trip-level booking references remain a migration fallback', () => {
+    const values = new Map([
+      ['trip-refs::hotel', null],
+      ['trip-refs:', JSON.stringify({ hotel: 'LEGACY-HOTEL', flight: 'LEGACY-FLIGHT' })],
+    ]);
+    const storage = {
+      getItem: jest.fn((key) => values.has(key) ? values.get(key) : null),
+      setItem: jest.fn((key, value) => values.set(key, value)),
+      removeItem: jest.fn((key) => values.delete(key)),
+    };
+    document.body.innerHTML = '<input class="booking-ref" data-booking="hotel"><input class="booking-ref" data-booking="flight">';
+    bindBookingReferences(document, storage);
+    const [hotel, flight] = document.querySelectorAll('input');
+    expect(hotel.value).toBe('LEGACY-HOTEL');
+    expect(flight.value).toBe('LEGACY-FLIGHT');
+  });
+
+  test('clearing legacy bookings in two tabs uses tombstones without rewriting the shared fallback', () => {
+    const values = new Map([
+      ['trip-refs:', JSON.stringify({ hotel: 'LEGACY-HOTEL', flight: 'LEGACY-FLIGHT' })],
+    ]);
+    const storage = {
+      getItem: jest.fn((key) => values.has(key) ? values.get(key) : null),
+      setItem: jest.fn((key, value) => values.set(key, value)),
+      removeItem: jest.fn((key) => values.delete(key)),
+    };
+
+    document.body.innerHTML = '<input class="booking-ref" data-booking="hotel">';
+    bindBookingReferences(document, storage);
+    document.querySelector('input').value = '';
+    document.querySelector('input').dispatchEvent(new Event('input'));
+
+    document.body.innerHTML = '<input class="booking-ref" data-booking="flight">';
+    bindBookingReferences(document, storage);
+    document.querySelector('input').value = '';
+    document.querySelector('input').dispatchEvent(new Event('input'));
+
+    expect(values.get('trip-refs::hotel')).toBe('');
+    expect(values.get('trip-refs::flight')).toBe('');
+    expect(JSON.parse(values.get('trip-refs:'))).toEqual({ hotel: 'LEGACY-HOTEL', flight: 'LEGACY-FLIGHT' });
+
+    document.body.innerHTML = '<input class="booking-ref" data-booking="hotel"><input class="booking-ref" data-booking="flight">';
+    bindBookingReferences(document, storage);
+    const [hotel, flight] = document.querySelectorAll('input');
+    expect(hotel.value).toBe('');
+    expect(flight.value).toBe('');
+  });
+
   test('blocked storage does not stop the page', () => {
     const blocked = jest.spyOn(window, 'localStorage', 'get').mockImplementation(() => { throw new Error('SecurityError'); });
     document.body.innerHTML = '<input class="booking-ref" data-booking="hotel">';

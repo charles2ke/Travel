@@ -2,7 +2,7 @@
 function bindBookingReferences(doc = document, storage) {
   const inputs = Array.from(doc.querySelectorAll('.booking-ref'));
   if (!inputs.length) return;
-  const key = `trip-refs:${window.location.pathname.split('/').pop().replace(/\.html$/, '')}`;
+  const tripKey = `trip-refs:${window.location.pathname.split('/').pop().replace(/\.html$/, '')}`;
   let saved = {};
   let warning;
   const warn = () => {
@@ -19,7 +19,7 @@ function bindBookingReferences(doc = document, storage) {
   try {
     // Merely reading window.localStorage throws when the browser blocks storage.
     storage ||= window.localStorage;
-    const stored = storage.getItem(key);
+    const stored = storage.getItem(tripKey);
     if (stored) {
       try {
         saved = JSON.parse(stored) || {};
@@ -32,11 +32,29 @@ function bindBookingReferences(doc = document, storage) {
     warn();
   }
   inputs.forEach((input) => {
-    if (typeof saved[input.dataset.booking] === 'string') input.value = saved[input.dataset.booking];
+    const booking = input.dataset.booking;
+    const bookingKey = `${tripKey}:${booking}`;
+    let savedIndependently;
+    try {
+      savedIndependently = storage?.getItem(bookingKey);
+    } catch {
+      warn();
+    }
+    if (typeof savedIndependently === 'string') input.value = savedIndependently;
+    else if (typeof saved[booking] === 'string') input.value = saved[booking];
+
     input.addEventListener('input', () => {
-      saved[input.dataset.booking] = input.value;
+      if (!booking) return;
+      if (input.value === '') {
+        try {
+          storage.setItem(bookingKey, '');
+        } catch {
+          warn();
+        }
+        return;
+      }
       try {
-        storage.setItem(key, JSON.stringify(saved));
+        storage.setItem(bookingKey, input.value);
       } catch {
         warn();
       }

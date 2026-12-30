@@ -5,7 +5,7 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 const test = globalThis.test || require('node:test');
-const { buildSearchIndex, readMapData, renderTripPage } = require('../.github/scripts/build-site');
+const { buildSearchIndex, computeStats, readMapData, renderTripPage } = require('../.github/scripts/build-site');
 
 const root = path.join(__dirname, '..');
 
@@ -80,4 +80,46 @@ test('map search indexes only cities shown in the linked country dialog', () => 
     'titos_travel_map_progress_with_cities.html?country=Test%20Country');
   assert.deepEqual(synthetic.filter((entry) => [city, 'Unlisted', 'Hidden'].includes(entry.title)), []);
   assert.ok(synthetic.find((entry) => entry.title === 'Empty'));
+});
+
+test('trip search indexes booking details without indexing personal references', () => {
+  const entries = buildSearchIndex({
+    trips: [{
+      id: 'test',
+      trip: {
+        title: 'Test trip', summary: '', cities: [], countries: [], days: [],
+        bookings: [{
+          title: 'Harbour hotel', type: 'hotel', date: '2027-03-05', time: '15:00',
+          endDate: '2027-03-07', location: 'Pier 12', note: 'Late check-in', reference: 'PRIVATE-123',
+        }],
+      },
+    }],
+    map: { visitedCities: {}, countryInfo: {}, popularCities: {} },
+    transport: {
+      TRANSPORT_DATA: [{ name: 'Ireland', modes: [], highlights: [], tip: '' }],
+      MODES: {},
+    },
+    itinerary: '<main></main>',
+  });
+  const trip = entries.find((entry) => entry.title === 'Test trip');
+  ['Harbour hotel', 'Late check-in', 'Pier 12']
+    .forEach((detail) => assert.ok(trip.text.includes(detail)));
+  assert.ok(!trip.text.includes('PRIVATE-123'));
+  assert.equal(entries.find((entry) => entry.type === 'Transport').url, 'public-transport.html?country=Ireland');
+});
+
+test('statistics group trip days by their calendar years', () => {
+  const stats = computeStats({ visited: {}, visitedCities: {} }, [{
+    trip: {
+      cities: ['Lisbon', 'Dublin'], countries: ['Portugal', 'Ireland'],
+      days: [{ date: '2026-12-31' }, { date: '2027-01-01' }],
+    },
+  }]);
+
+  assert.deepEqual(stats.years.map(({ year, trips, days, countries, cities }) => ({
+    year, trips, days, countries, cities,
+  })), [
+    { year: '2027', trips: 1, days: 1, countries: 2, cities: 2 },
+    { year: '2026', trips: 1, days: 1, countries: 2, cities: 2 },
+  ]);
 });

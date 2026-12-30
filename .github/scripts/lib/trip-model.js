@@ -52,13 +52,15 @@ function isTimezone(value) {
   }
 }
 
-function isZonedLocalTime(date, time, timeZone) {
-  if (!isDate(date) || !isTime(time) || !isTimezone(timeZone)) return false;
+function zonedLocalTimeProblem(date, time, timeZone) {
+  if (!isDate(date) || !isTime(time) || !isTimezone(timeZone)) return null;
   try {
     zonedToUtc(date, time, timeZone);
-    return true;
-  } catch {
-    return false;
+    return null;
+  } catch (error) {
+    return error.message.startsWith('Ambiguous local time')
+      ? 'is an ambiguous local time (DST fallback)'
+      : 'is a nonexistent local time (DST gap)';
   }
 }
 
@@ -94,6 +96,10 @@ function validateTrip(trip, id) {
   ['travellers', 'cities', 'countries'].forEach((key) => {
     const values = list(trip[key], key);
     check(values.length > 0 && values.every(text), `${key} must list at least one name`);
+    if (key === 'travellers') {
+      const names = values.filter(text);
+      check(new Set(names).size === names.length, 'travellers must not contain duplicate names');
+    }
   });
   if (trip.guide !== undefined) {
     check(text(trip.guide?.label) && /^[\w-]+\.html$/.test(trip.guide?.url), 'guide needs a label and a page in the site root');
@@ -115,8 +121,9 @@ function validateTrip(trip, id) {
     check(booking.time === undefined || isTime(booking.time), `${at}.time must be HH:MM`);
     const bookingDay = isDate(booking.date) ? days.find((day) => day.date === booking.date) : null;
     const bookingZone = bookingDay?.timezone || trip.timezone;
-    check(booking.time === undefined || isZonedLocalTime(booking.date, booking.time, bookingZone),
-      `${at}.time is a nonexistent local time (DST gap) in ${bookingZone}`);
+    const bookingTimeProblem = booking.time === undefined ? null
+      : zonedLocalTimeProblem(booking.date, booking.time, bookingZone);
+    check(!bookingTimeProblem, `${at}.time ${bookingTimeProblem} in ${bookingZone}`);
     check(booking.reference === undefined || text(booking.reference), `${at}.reference must be text`);
     check(booking.endDate === undefined || (isDate(booking.endDate) && booking.endDate > booking.date),
       `${at}.endDate must be a date after ${at}.date`);
@@ -144,8 +151,9 @@ function validateTrip(trip, id) {
       check(text(stop.name), `${where}.name is required`);
       check(stop.timezone === undefined || isTimezone(stop.timezone), `${where}.timezone is not a known IANA name`);
       check(stop.time === undefined || isTime(stop.time), `${where}.time must be HH:MM`);
-      check(stop.time === undefined || isZonedLocalTime(day.date, stop.time, stopZone),
-        `${where}.time is a nonexistent local time (DST gap) in ${stopZone}`);
+      const stopTimeProblem = stop.time === undefined ? null
+        : zonedLocalTimeProblem(day.date, stop.time, stopZone);
+      check(!stopTimeProblem, `${where}.time ${stopTimeProblem} in ${stopZone}`);
       check(stop.durationMinutes === undefined || (Number.isInteger(stop.durationMinutes) && stop.durationMinutes > 0),
         `${where}.durationMinutes must be a positive whole number`);
       check(stop.link === undefined || isHttpUrl(stop.link), `${where}.link must be an http(s) url`);
@@ -160,10 +168,12 @@ function validateTrip(trip, id) {
       check(text(leg.from) && text(leg.to), `${where} needs from and to`);
       check(leg.depart === undefined || isTime(leg.depart), `${where}.depart must be HH:MM`);
       check(leg.arrive === undefined || isTime(leg.arrive), `${where}.arrive must be HH:MM`);
-      check(leg.depart === undefined || isZonedLocalTime(day.date, leg.depart, leg.departTimezone || zone),
-        `${where}.depart is a nonexistent local time (DST gap)`);
-      check(leg.arrive === undefined || isZonedLocalTime(leg.arriveDate || day.date, leg.arrive, leg.arriveTimezone || zone),
-        `${where}.arrive is a nonexistent local time (DST gap)`);
+      const departTimeProblem = leg.depart === undefined ? null
+        : zonedLocalTimeProblem(day.date, leg.depart, leg.departTimezone || zone);
+      const arriveTimeProblem = leg.arrive === undefined ? null
+        : zonedLocalTimeProblem(leg.arriveDate || day.date, leg.arrive, leg.arriveTimezone || zone);
+      check(!departTimeProblem, `${where}.depart ${departTimeProblem}`);
+      check(!arriveTimeProblem, `${where}.arrive ${arriveTimeProblem}`);
       check(leg.arriveDate === undefined || isDate(leg.arriveDate), `${where}.arriveDate must be a YYYY-MM-DD date`);
       ['departTimezone', 'arriveTimezone'].forEach((key) =>
         check(leg[key] === undefined || isTimezone(leg[key]), `${where}.${key} is not a known IANA name`));
@@ -204,11 +214,19 @@ function validateTrip(trip, id) {
 
 // ── time ──────────────────────────────────────────────────────────────────────
 
-function zoneOffset(instant, timeZone) {
-  const parts = Object.fromEntries(new Intl.DateTimeFormat('en-US', {
+function timeZoneFormatter(timeZone) {
+  return new Intl.DateTimeFormat('en-US', {
     timeZone, hourCycle: 'h23', year: 'numeric', month: 'numeric', day: 'numeric',
     hour: 'numeric', minute: 'numeric', second: 'numeric',
-  }).formatToParts(instant).map((p) => [p.type, Number(p.value)]));
+  });
+}
+
+function zonedParts(instant, formatter) {
+  return Object.fromEntries(formatter.formatToParts(instant).map((p) => [p.type, Number(p.value)]));
+}
+
+function zoneOffset(instant, formatter) {
+  const parts = zonedParts(instant, formatter);
   return Date.UTC(parts.year, parts.month - 1, parts.day, parts.hour, parts.minute, parts.second) - instant;
 }
 
@@ -216,21 +234,30 @@ function zoneOffset(instant, timeZone) {
 function zonedToUtc(date, time, timeZone) {
   const wall = Date.parse(`${date}T${time}:00Z`);
   if (Number.isNaN(wall)) throw new RangeError('Invalid wall-clock date or time');
-  let guess = wall;
-  for (let i = 0; i < 4; i += 1) guess = wall - zoneOffset(new Date(guess), timeZone);
-  const utc = new Date(guess);
+  const formatter = timeZoneFormatter(timeZone);
+  const wanted = {
+    year: Number(date.slice(0, 4)),
+    month: Number(date.slice(5, 7)),
+    day: Number(date.slice(8, 10)),
+    hour: Number(time.slice(0, 2)),
+    minute: Number(time.slice(3, 5)),
+  };
+  const offsets = new Set([-2, 0, 2].map((days) =>
+    zoneOffset(new Date(wall + days * DAY_MS), formatter)));
+  const matches = [...offsets]
+    .map((offset) => new Date(wall - offset))
+    .filter((instant) => {
+      const parts = zonedParts(instant, formatter);
+      return Object.keys(wanted).every((key) => parts[key] === wanted[key]);
+    });
 
-  const parts = Object.fromEntries(new Intl.DateTimeFormat('en-US', {
-    timeZone, hourCycle: 'h23', year: 'numeric', month: 'numeric', day: 'numeric',
-    hour: 'numeric', minute: 'numeric', second: 'numeric',
-  }).formatToParts(utc).map((p) => [p.type, Number(p.value)]));
-  const matches = parts.year === Number(date.slice(0, 4))
-    && parts.month === Number(date.slice(5, 7))
-    && parts.day === Number(date.slice(8, 10))
-    && parts.hour === Number(time.slice(0, 2))
-    && parts.minute === Number(time.slice(3, 5));
-  if (!matches) throw new RangeError(`Nonexistent local time ${date} ${time} in ${timeZone} (DST gap)`);
-  return utc;
+  if (matches.length === 0) {
+    throw new RangeError(`Nonexistent local time ${date} ${time} in ${timeZone} (DST gap)`);
+  }
+  if (matches.length > 1) {
+    throw new RangeError(`Ambiguous local time ${date} ${time} in ${timeZone} (DST fallback)`);
+  }
+  return matches[0];
 }
 
 /** UTC start and end of a transport leg; either may be null when unknown. */

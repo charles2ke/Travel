@@ -397,13 +397,15 @@ function computeStats({ visited, visitedCities }, trips) {
   })).filter((c) => c.countries > 0).sort((a, b) => b.countries - a.countries || a.name.localeCompare(b.name));
   const years = new Map();
   trips.forEach(({ trip }) => {
-    const year = trip.startDate.slice(0, 4);
-    const row = years.get(year) || { year, trips: 0, days: 0, cities: new Set(), countries: new Set() };
-    row.trips += 1;
-    row.days += trip.days.length;
-    trip.cities.forEach((c) => row.cities.add(c));
-    trip.countries.forEach((c) => row.countries.add(c));
-    years.set(year, row);
+    const daysByYear = Map.groupBy(trip.days, (day) => day.date.slice(0, 4));
+    daysByYear.forEach((days, year) => {
+      const row = years.get(year) || { year, trips: 0, days: 0, cities: new Set(), countries: new Set() };
+      row.trips += 1;
+      row.days += days.length;
+      trip.cities.forEach((c) => row.cities.add(c));
+      trip.countries.forEach((c) => row.countries.add(c));
+      years.set(year, row);
+    });
   });
   return {
     countries: Object.values(visited).flat().length,
@@ -437,6 +439,7 @@ ${stats.continents.map((c) => `<tr><td>${e(c.name)}</td><td><span class="stat-ba
 <section class="card section-card" aria-labelledby="years-title">
   <h2 id="years-title">By year</h2>
   <p class="muted">The map does not record visit dates, so this table covers only trips in the trip library.</p>
+  <p class="muted">Trips are counted in each year with at least one trip day; days are counted only in their calendar year. Cities and countries represent each participating trip's full itinerary.</p>
   <table><thead><tr><th scope="col">Year</th><th scope="col">Trips</th><th scope="col">Days</th><th scope="col">Countries</th><th scope="col">Cities</th></tr></thead><tbody>
 ${stats.years.map((y) => `<tr><td>${y.year}</td><td>${y.trips}</td><td>${y.days}</td><td>${y.countries}</td><td>${y.cities}</td></tr>`).join('\n')}
   </tbody></table>
@@ -520,7 +523,9 @@ function itinerarySections(html) {
 function buildSearchIndex({ trips, map, transport, itinerary }) {
   const join = (...values) => values.flat(Infinity).filter(Boolean).join(' · ');
   const tripEntries = trips.flatMap(({ id, trip }) => [
-    { type: 'Trip', title: trip.title, text: join(trip.summary, trip.cities, trip.countries, (trip.bookings || []).map((b) => [b.title, b.note])), url: `trips/${id}.html` },
+    { type: 'Trip', title: trip.title, text: join(trip.summary, trip.cities, trip.countries, (trip.bookings || []).map((b) => [
+      b.title, b.note, b.location,
+    ])), url: `trips/${id}.html` },
     ...trip.days.map((day, i) => ({
       type: 'Trip', title: `Day ${i + 1}: ${day.title} — ${trip.title}`, url: `trips/${id}.html#day-${i + 1}`,
       text: join(day.city, day.note, (day.stops || []).map((s) => [s.name, s.location, s.travel, s.note]), (day.legs || []).map((l) => [l.mode, l.from, l.to, l.note])),
@@ -537,7 +542,7 @@ function buildSearchIndex({ trips, map, transport, itinerary }) {
     ...Object.entries(map.countryInfo).map(([country, info]) => (
       { type: 'Map', title: country, text: join(info.status, info.continent, info.summary, map.popularCities[country]?.slice(0, 5)), url: mapUrl(country) })),
     ...transport.TRANSPORT_DATA.map((entry) => ({
-      type: 'Transport', title: `${entry.name} public transport`, url: `${GUIDE_PAGE}?q=${encodeURIComponent(entry.name)}`,
+      type: 'Transport', title: `${entry.name} public transport`, url: `${GUIDE_PAGE}?country=${encodeURIComponent(entry.name)}`,
       text: join(entry.modes.map((m) => transport.MODES[m].label), entry.highlights, entry.tip),
     })),
     { type: 'Page', title: 'Travel Statistics', text: 'Countries and cities visited by continent and year', url: 'travel-stats.html' },
@@ -582,13 +587,14 @@ function build(root = ROOT) {
     fs.writeFileSync(path.join(root, file), content, 'utf-8');
   };
 
-  // Validate every input before touching any output.
+  // Read page sources before touching outputs that the build will replace.
   const trips = loadTrips(root);
   const map = readMapData(root);
   const transport = require(path.join(root, 'assets', 'js', 'transport.js'));
   const siteUrl = JSON.parse(read('package.json')).homepage.replace(/\/*$/, '/');
   const index = injectTripCards(read('index.html'), trips);
-
+  const skill = read(SKILL_FILE).trim();
+  const itinerary = read(ITINERARY_PAGE);
   ['trips', 'calendars'].forEach((dir) => fs.rmSync(path.join(root, dir), { recursive: true, force: true }));
   // Deployment copies both folders, so they must exist even with no trips.
   ['trips', 'calendars'].forEach((dir) => fs.mkdirSync(path.join(root, dir)));
@@ -600,8 +606,8 @@ function build(root = ROOT) {
     trip.days.forEach((_, i) => write(`calendars/${id}/day-${i + 1}.ics`, ics.dayCalendar(trip, id, i)));
   });
   write('travel-stats.html', renderStatsPage(computeStats(map, trips), siteUrl));
-  write('weekend-from-dublin.html', renderWeekendPage(read(SKILL_FILE).trim(), siteUrl));
-  write('search-index.json', `${JSON.stringify(buildSearchIndex({ trips, map, transport, itinerary: read(ITINERARY_PAGE) }))}\n`);
+  write('weekend-from-dublin.html', renderWeekendPage(skill, siteUrl));
+  write('search-index.json', `${JSON.stringify(buildSearchIndex({ trips, map, transport, itinerary }))}\n`);
 
   const pages = [...rootPages(root), ...walk(root, 'trips')];
   write('sitemap.xml', renderSitemap(pages, siteUrl));

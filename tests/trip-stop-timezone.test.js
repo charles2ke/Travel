@@ -49,6 +49,36 @@ test('stop timezone determines whether a local time is in a DST gap', () => {
   assert.match(model.validateTrip(data, 'x').join('\n'), /stops\[0\]\.time.*DST gap.*America\/New_York/);
 });
 
+test('ambiguous fallback times are rejected for stops, bookings and transport legs', () => {
+  const data = trip();
+  data.startDate = '2026-11-01';
+  data.endDate = '2026-11-02';
+  data.days[0].date = data.startDate;
+  data.days[0].timezone = 'America/New_York';
+  data.days[0].stops = [{ name: 'Stop', time: '01:30' }];
+  data.days[0].legs[0].depart = '01:30';
+  data.days[0].legs[0].departTimezone = 'America/New_York';
+  data.days[0].legs[0].arrive = '01:30';
+  data.days[0].legs[0].arriveTimezone = 'America/New_York';
+  data.bookings[0].date = data.startDate;
+  data.bookings[0].time = '01:30';
+  data.bookings[1].date = data.startDate;
+  data.days[1].date = data.endDate;
+
+  const errors = model.validateTrip(data, 'x').join('\n');
+  assert.match(errors, /stops\[0\]\.time is an ambiguous local time \(DST fallback\)/);
+  assert.match(errors, /bookings\[0\]\.time is an ambiguous local time \(DST fallback\)/);
+  assert.match(errors, /legs\[0\]\.depart is an ambiguous local time \(DST fallback\)/);
+  assert.match(errors, /legs\[0\]\.arrive is an ambiguous local time \(DST fallback\)/);
+});
+
+test('rejects ambiguous half-hour fallback times', () => {
+  assert.throws(
+    () => model.zonedToUtc('2026-04-05', '01:45', 'Australia/Lord_Howe'),
+    /Ambiguous local time.*DST fallback/,
+  );
+});
+
 test('invalid stop timezone is rejected even when the stop has no time', () => {
   for (const timezone of ['Mars/Base', '', null, 123]) {
     const data = trip();

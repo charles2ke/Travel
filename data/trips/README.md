@@ -25,7 +25,7 @@ data is invalid. Files starting with `_` are ignored.
 | `title`, `icon`, `summary` | yes | Shown on the home page; title and summary also appear in link previews |
 | `startDate`, `endDate` | yes | `YYYY-MM-DD` |
 | `timezone` | yes | IANA name, e.g. `Europe/Lisbon`; used for the calendar export |
-| `travellers`, `cities`, `countries` | yes | Lists of names |
+| `travellers`, `cities`, `countries` | yes | Lists of names; traveller names must be unique |
 | `days` | yes | One entry per date, in order |
 | `bookings`, `budget`, `photos` | no | See below |
 | `guide` | no | `label` and `url` of a hand-built page in the site root |
@@ -46,7 +46,9 @@ differs from the trip), `stops`, `legs` and `photos`.
 - `timezone`: IANA name for the stop's local time, overriding the day and trip
   timezones for validation and calendar export. Without it, the day timezone
   applies, or the trip timezone if the day has none. Local times in daylight-saving
-  gaps are invalid.
+  gaps are invalid, as are times repeated during the autumn clock change: an
+  `HH:MM` value and timezone must identify exactly one instant. The data format
+  has no field to choose between the two occurrences.
 - `travel`: replaces the estimated travel time from the previous stop
 - `note` and `link`
 
@@ -54,6 +56,10 @@ differs from the trip), `stops`, `legs` and `photos`.
 `car` or `walk`), `from` and `to`. Optional: `depart`, `arrive`, `arriveDate` (for
 overnight journeys), `departTimezone`, `arriveTimezone`, `booking` (a booking `id`)
 and `note`. Leave a time out if you do not know it.
+
+Timed bookings use the trip timezone (or the matching day's timezone when one is
+set). Like stop and leg times, booking times must not fall in a daylight-saving
+gap or repeated autumn hour.
 
 ## Bookings, budget and photos
 

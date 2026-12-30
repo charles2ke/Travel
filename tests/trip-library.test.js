@@ -64,6 +64,12 @@ describe('adding one data file', () => {
       .forEach((file) => expect(manifest).toContain(`"${file}"`));
   });
 
+  test('explains how cross-year trips are counted in the statistics table', () => {
+    expect(read('travel-stats.html')).toContain(
+      "Trips are counted in each year with at least one trip day; days are counted only in their calendar year. Cities and countries represent each participating trip's full itinerary.",
+    );
+  });
+
   test('every cached file exists and internal links work', () => {
     const files = [...read('sw-manifest.js').matchAll(/^ {2}"(.+)",?$/gm)].map((m) => m[1]);
     expect(files.length).toBeGreaterThan(20);
@@ -101,6 +107,39 @@ describe('adding one data file', () => {
     expect(() => build(dir)).toThrow(/endDate/);
     fs.rmSync(bad);
     expect(read('index.html')).toBe(before);
+  });
+
+  test('reads the skill and itinerary before writing generated outputs', () => {
+    const indexPath = path.join(dir, 'index.html');
+    const originalIndex = read('index.html');
+    const sentinelIndex = originalIndex.replace(
+      /(<!-- trips:start[^>]*-->)[\s\S]*?([ \t]*<!-- trips:end -->)/,
+      '$1\n<!-- pre-read sentinel -->\n$2',
+    );
+    const outputFiles = [
+      'index.html', 'travel-stats.html', 'weekend-from-dublin.html',
+      'search-index.json', 'sitemap.xml', 'sw-manifest.js',
+      ...[...read('sw-manifest.js').matchAll(/^ {2}"((?:trips|calendars)\/[^"]+)"/gm)].map((match) => match[1]),
+    ];
+    const sources = [
+      'skills/Build My Complete Schengen Weekend City-Break Itinerary',
+      'us-east-coast-itinerary-day6-rebalanced-museum.html',
+    ];
+
+    sources.forEach((source) => {
+      const sourcePath = path.join(dir, source);
+      const originalSource = read(source);
+      fs.writeFileSync(indexPath, sentinelIndex);
+      fs.rmSync(sourcePath);
+      const before = outputFiles.map((file) => read(file));
+      try {
+        expect(() => build(dir)).toThrow();
+        expect(outputFiles.map((file) => read(file))).toEqual(before);
+      } finally {
+        fs.writeFileSync(sourcePath, originalSource);
+        fs.writeFileSync(indexPath, originalIndex);
+      }
+    });
   });
 
   test('building again changes nothing, and removing the file removes the trip', () => {
@@ -144,6 +183,15 @@ describe('trip validation', () => {
 
   test('rejects file names that are unsafe in a URL', () => {
     expect(model.validateTrip(template(), '../x')).not.toEqual([]);
+  });
+
+  test('rejects exact duplicate traveller names but allows distinct strings', () => {
+    const trip = template();
+    trip.travellers = ['Alex', 'Alex'];
+    expect(model.validateTrip(trip, 'lisbon-2027').join('\n')).toMatch(/travellers must not contain duplicate names/);
+    trip.budget = undefined;
+    trip.travellers = ['Alex', ' alex ', 'alex'];
+    expect(model.validateTrip(trip, 'lisbon-2027')).toEqual([]);
   });
 });
 
