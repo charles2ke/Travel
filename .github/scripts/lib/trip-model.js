@@ -52,6 +52,16 @@ function isTimezone(value) {
   }
 }
 
+function isZonedLocalTime(date, time, timeZone) {
+  if (!isDate(date) || !isTime(time) || !isTimezone(timeZone)) return false;
+  try {
+    zonedToUtc(date, time, timeZone);
+    return true;
+  } catch {
+    return false;
+  }
+}
+
 function isAmount(value) {
   return Number.isFinite(value) && value >= 0;
 }
@@ -89,6 +99,7 @@ function validateTrip(trip, id) {
     check(text(trip.guide?.label) && /^[\w-]+\.html$/.test(trip.guide?.url), 'guide needs a label and a page in the site root');
   }
 
+  const days = list(trip.days, 'days');
   const bookings = list(trip.bookings, 'bookings');
   const bookingIds = new Set();
   bookings.forEach((booking, i) => {
@@ -102,6 +113,10 @@ function validateTrip(trip, id) {
     check(!isDate(booking.date) || (booking.date >= trip.startDate && booking.date <= trip.endDate),
       `${at}.date must fall within the trip`);
     check(booking.time === undefined || isTime(booking.time), `${at}.time must be HH:MM`);
+    const bookingDay = isDate(booking.date) ? days.find((day) => day.date === booking.date) : null;
+    const bookingZone = bookingDay?.timezone || trip.timezone;
+    check(booking.time === undefined || isZonedLocalTime(booking.date, booking.time, bookingZone),
+      `${at}.time is a nonexistent local time (DST gap) in ${bookingZone}`);
     check(booking.reference === undefined || text(booking.reference), `${at}.reference must be text`);
     check(booking.endDate === undefined || (isDate(booking.endDate) && booking.endDate > booking.date),
       `${at}.endDate must be a date after ${at}.date`);
@@ -112,12 +127,12 @@ function validateTrip(trip, id) {
   });
   checkPhotos(trip.photos, 'photos');
 
-  const days = list(trip.days, 'days');
   check(days.length > 0, 'days must contain at least one day');
   days.forEach((day, i) => {
     const at = `days[${i}]`;
     check(text(day.title), `${at}.title is required`);
     check(text(day.city), `${at}.city is required`);
+    const zone = day.timezone || trip.timezone;
     if (isDate(trip.startDate)) {
       check(day.date === addDays(trip.startDate, i), `${at}.date must be ${addDays(trip.startDate, i)} (days run in order from startDate)`);
     }
@@ -127,6 +142,8 @@ function validateTrip(trip, id) {
       const where = `${at}.stops[${j}]`;
       check(text(stop.name), `${where}.name is required`);
       check(stop.time === undefined || isTime(stop.time), `${where}.time must be HH:MM`);
+      check(stop.time === undefined || isZonedLocalTime(day.date, stop.time, day.timezone || trip.timezone),
+        `${where}.time is a nonexistent local time (DST gap) in ${day.timezone || trip.timezone}`);
       check(stop.durationMinutes === undefined || (Number.isInteger(stop.durationMinutes) && stop.durationMinutes > 0),
         `${where}.durationMinutes must be a positive whole number`);
       check(stop.link === undefined || isHttpUrl(stop.link), `${where}.link must be an http(s) url`);
@@ -141,6 +158,10 @@ function validateTrip(trip, id) {
       check(text(leg.from) && text(leg.to), `${where} needs from and to`);
       check(leg.depart === undefined || isTime(leg.depart), `${where}.depart must be HH:MM`);
       check(leg.arrive === undefined || isTime(leg.arrive), `${where}.arrive must be HH:MM`);
+      check(leg.depart === undefined || isZonedLocalTime(day.date, leg.depart, leg.departTimezone || zone),
+        `${where}.depart is a nonexistent local time (DST gap)`);
+      check(leg.arrive === undefined || isZonedLocalTime(leg.arriveDate || day.date, leg.arrive, leg.arriveTimezone || zone),
+        `${where}.arrive is a nonexistent local time (DST gap)`);
       check(leg.arriveDate === undefined || isDate(leg.arriveDate), `${where}.arriveDate must be a YYYY-MM-DD date`);
       ['departTimezone', 'arriveTimezone'].forEach((key) =>
         check(leg[key] === undefined || isTimezone(leg[key]), `${where}.${key} is not a known IANA name`));
@@ -192,8 +213,22 @@ function zoneOffset(instant, timeZone) {
 /** Convert a wall-clock date and time in an IANA zone to a UTC Date. */
 function zonedToUtc(date, time, timeZone) {
   const wall = Date.parse(`${date}T${time}:00Z`);
-  const guess = wall - zoneOffset(wall, timeZone);
-  return new Date(wall - zoneOffset(guess, timeZone));
+  if (Number.isNaN(wall)) throw new RangeError('Invalid wall-clock date or time');
+  let guess = wall;
+  for (let i = 0; i < 4; i += 1) guess = wall - zoneOffset(new Date(guess), timeZone);
+  const utc = new Date(guess);
+
+  const parts = Object.fromEntries(new Intl.DateTimeFormat('en-US', {
+    timeZone, hourCycle: 'h23', year: 'numeric', month: 'numeric', day: 'numeric',
+    hour: 'numeric', minute: 'numeric', second: 'numeric',
+  }).formatToParts(utc).map((p) => [p.type, Number(p.value)]));
+  const matches = parts.year === Number(date.slice(0, 4))
+    && parts.month === Number(date.slice(5, 7))
+    && parts.day === Number(date.slice(8, 10))
+    && parts.hour === Number(time.slice(0, 2))
+    && parts.minute === Number(time.slice(3, 5));
+  if (!matches) throw new RangeError(`Nonexistent local time ${date} ${time} in ${timeZone} (DST gap)`);
+  return utc;
 }
 
 /** UTC start and end of a transport leg; either may be null when unknown. */
@@ -272,14 +307,45 @@ function suggestOrder(cluster) {
 
 // ── budget ────────────────────────────────────────────────────────────────────
 
-/** Work out who owes whom. Amounts are handled in cents so shares always add up. */
-function settleExpenses(travellers, expenses = []) {
+function currencyMinorDigits(currency) {
+  try {
+    return new Intl.NumberFormat('en-US', { style: 'currency', currency }).resolvedOptions().maximumFractionDigits;
+  } catch {
+    return 2;
+  }
+}
+
+/** Convert a decimal amount to integer minor units, rounding half up. */
+function amountToMinorUnits(amount, currency = 'EUR') {
+  let [mantissa, exponentText = '0'] = String(amount).toLowerCase().split('e');
+  const exponent = Number(exponentText);
+  const sign = mantissa.startsWith('-') ? -1 : 1;
+  if (sign < 0) mantissa = mantissa.slice(1);
+  const dot = mantissa.indexOf('.');
+  const fraction = dot === -1 ? '' : mantissa.slice(dot + 1);
+  const digitsText = (dot === -1 ? mantissa : mantissa.slice(0, dot) + fraction) || '0';
+  let digits = BigInt(digitsText);
+  const precision = currencyMinorDigits(currency);
+  const scale = exponent - fraction.length + precision;
+  let units;
+  if (scale >= 0) {
+    units = digits * (10n ** BigInt(scale));
+  } else {
+    const divisor = 10n ** BigInt(-scale);
+    units = digits / divisor;
+    if ((digits % divisor) * 2n >= divisor) units += 1n;
+  }
+  return sign * Number(units);
+}
+
+/** Work out who owes whom. Amounts use the currency's minor-unit precision. */
+function settleExpenses(travellers, expenses = [], currency = 'EUR') {
   const balance = new Map(travellers.map((name) => [name, 0]));
   expenses.forEach(({ amount, paidBy, splitBetween = travellers }) => {
-    const cents = Math.round(amount * 100);
-    const share = Math.floor(cents / splitBetween.length);
-    const extra = cents - share * splitBetween.length;
-    balance.set(paidBy, balance.get(paidBy) + cents);
+    const units = amountToMinorUnits(amount, currency);
+    const share = Math.floor(units / splitBetween.length);
+    const extra = units - share * splitBetween.length;
+    balance.set(paidBy, balance.get(paidBy) + units);
     splitBetween.forEach((name, i) => balance.set(name, balance.get(name) - share - (i < extra ? 1 : 0)));
   });
 
@@ -287,10 +353,10 @@ function settleExpenses(travellers, expenses = []) {
   const owing = [...balance].filter(([, v]) => v < 0).map(([name, v]) => ({ name, left: -v }));
   const transfers = [];
   while (owed.length && owing.length) {
-    const cents = Math.min(owed[0].left, owing[0].left);
-    transfers.push({ from: owing[0].name, to: owed[0].name, amount: cents / 100 });
-    owed[0].left -= cents;
-    owing[0].left -= cents;
+    const units = Math.min(owed[0].left, owing[0].left);
+    transfers.push({ from: owing[0].name, to: owed[0].name, amount: units / (10 ** currencyMinorDigits(currency)) });
+    owed[0].left -= units;
+    owing[0].left -= units;
     if (owed[0].left === 0) owed.shift();
     if (owing[0].left === 0) owing.shift();
   }
@@ -299,5 +365,5 @@ function settleExpenses(travellers, expenses = []) {
 
 module.exports = {
   LEG_MODES, BOOKING_TYPES, addDays, validateTrip, zonedToUtc, legTimes,
-  distanceKm, travelHint, clusterStops, suggestOrder, settleExpenses,
+  distanceKm, travelHint, clusterStops, suggestOrder, currencyMinorDigits, amountToMinorUnits, settleExpenses,
 };

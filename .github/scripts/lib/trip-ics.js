@@ -48,6 +48,8 @@ function dayEvents(trip, id, day, index) {
   const uid = `${id}-day-${index + 1}`;
   const zone = day.timezone || trip.timezone;
   const stops = day.stops || [];
+  const replacesBooking = (leg, booking) =>
+    leg.booking === booking.id && (leg.depart || (!booking.time && leg.arrive));
   const events = [event({
     uid, stamp, date: day.date,
     summary: `Day ${index + 1}: ${day.title}`,
@@ -65,24 +67,34 @@ function dayEvents(trip, id, day, index) {
   (day.legs || []).forEach((leg, i) => {
     const { start, end } = legTimes(trip, day, leg);
     if (!start && !end) return;
+    const booking = (trip.bookings || []).find((b) => replacesBooking(leg, b));
     events.push(event({
       uid: `${uid}-leg-${i + 1}`, stamp,
       start: start || end,
       end: start ? end : null,
       summary: `${start ? '' : 'Arrive: '}${leg.mode[0].toUpperCase()}${leg.mode.slice(1)} ${leg.from} → ${leg.to}`,
       location: start ? leg.from : leg.to,
-      description: leg.note,
+      description: [
+        leg.note,
+        booking && `Booking: ${booking.title}`,
+        booking && `Booking date: ${booking.date}${booking.time ? ` ${booking.time}` : ''}`,
+        booking?.endDate && `Booking end date: ${booking.endDate}`,
+        booking?.location && `Booking location: ${booking.location}`,
+        booking?.note,
+      ].filter(Boolean).join('\n'),
     }));
   });
 
   // Bookings already shown as a timed transport leg are not repeated. A booking with its
   // own time is only repeated by a leg that has the departure, not just the arrival.
   const legs = trip.days.flatMap((d) => d.legs || []);
-  const shownAsLeg = (b) => legs.some((l) => l.booking === b.id && (l.depart || (!b.time && l.arrive)));
+  const shownAsLeg = (b) => legs.some((l) => replacesBooking(l, b));
   const bookings = (trip.bookings || []).filter((b) => !shownAsLeg(b));
   bookings.filter((b) => b.date === day.date).forEach((booking) => {
     events.push(event({
-      uid: `${id}-booking-${booking.id}`, stamp,
+      // The underscore is outside the allowed booking-id alphabet, separating starts
+      // whose IDs end in "-end" from the existing checkout UID namespace.
+      uid: `${id}-booking-${booking.id}${booking.id.endsWith('-end') ? '_start' : ''}`, stamp,
       ...(booking.time ? { start: zonedToUtc(booking.date, booking.time, zone) } : { date: booking.date, endDate: booking.endDate }),
       summary: booking.title, location: booking.location, description: booking.note,
     }));

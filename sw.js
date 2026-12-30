@@ -3,7 +3,7 @@ importScripts('sw-manifest.js');
 
 const PREFIX = 'travel-site-';
 const CACHE = PREFIX + self.PRECACHE_VERSION;
-const RUNTIME = 'travel-runtime-v1';
+const RUNTIME = 'travel-runtime-v2';
 const RUNTIME_HOSTS = ['cdn.plot.ly', 'fonts.googleapis.com', 'fonts.gstatic.com'];
 const NETWORK_TIMEOUT_MS = 3000;
 
@@ -28,7 +28,7 @@ self.addEventListener('install', (event) => {
 self.addEventListener('activate', (event) => {
   event.waitUntil((async () => {
     const names = await caches.keys();
-    await Promise.all(names.filter((name) => name.startsWith(PREFIX) && name !== CACHE).map((name) => caches.delete(name)));
+    await Promise.all(names.filter((name) => (name.startsWith(PREFIX) && name !== CACHE) || name === 'travel-runtime-v1').map((name) => caches.delete(name)));
     await self.clients.claim();
   })());
 });

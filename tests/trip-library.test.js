@@ -153,6 +153,20 @@ describe('calculations', () => {
     expect(model.zonedToUtc('2026-12-23', '15:49', 'America/New_York').toISOString()).toBe('2026-12-23T20:49:00.000Z');
   });
 
+  test('rejects nonexistent wall-clock times in daylight-saving gaps', () => {
+    expect(() => model.zonedToUtc('2026-03-08', '02:30', 'America/New_York'))
+      .toThrow(/Nonexistent local time.*DST gap/);
+    const trip = template();
+    trip.days[0].timezone = 'America/New_York';
+    trip.startDate = '2026-03-08';
+    trip.endDate = '2026-03-09';
+    trip.days[0].date = '2026-03-08';
+    trip.days[1].date = '2026-03-09';
+    trip.bookings[0].date = '2026-03-08';
+    trip.bookings[0].time = '02:30';
+    expect(model.validateTrip(trip, 'lisbon-2027').join('\n')).toMatch(/DST gap/);
+  });
+
   test('distance is close to a known value', () => {
     const km = model.distanceKm([53.3498, -6.2603], [51.5074, -0.1278]); // Dublin to London
     expect(km).toBeGreaterThan(455);
@@ -179,6 +193,34 @@ describe('calculations', () => {
     expect(model.settleExpenses(['A', 'B', 'C'], [{ amount: 100, paidBy: 'A' }]))
       .toEqual([{ from: 'B', to: 'A', amount: 33.33 }, { from: 'C', to: 'A', amount: 33.33 }]);
     expect(model.settleExpenses(['A', 'B'], [{ amount: 10, paidBy: 'A' }, { amount: 10, paidBy: 'B' }])).toEqual([]);
+    expect(model.settleExpenses(['A', 'B'], [{ amount: 1.005, paidBy: 'A' }]))
+      .toEqual([{ from: 'B', to: 'A', amount: 0.5 }]);
+  });
+
+  test('currency totals and settlements use resolved minor-unit precision', () => {
+    expect(model.currencyMinorDigits('JPY')).toBe(0);
+    expect(model.currencyMinorDigits('KWD')).toBe(3);
+    expect(model.amountToMinorUnits(0.1, 'EUR') + model.amountToMinorUnits(0.2, 'EUR')).toBe(30);
+    expect(model.amountToMinorUnits(10.075, 'EUR')).toBe(1008);
+    expect(model.amountToMinorUnits(10.075, 'JPY')).toBe(10);
+    expect(model.amountToMinorUnits(1.005, 'KWD')).toBe(1005);
+    expect(model.settleExpenses(['A', 'B'], [{ amount: 101, paidBy: 'A' }], 'JPY'))
+      .toEqual([{ from: 'B', to: 'A', amount: 50 }]);
+    expect(model.settleExpenses(['A', 'B'], [{ amount: 1.005, paidBy: 'A' }], 'KWD'))
+      .toEqual([{ from: 'B', to: 'A', amount: 0.502 }]);
+    const trip = template();
+    trip.budget.expenses = [
+      { description: 'One', amount: 0.1, paidBy: 'Alex' },
+      { description: 'Two', amount: 0.2, paidBy: 'Alex' },
+    ];
+    const page = renderTripPage({ id: 'currency-test', trip }, 'https://example.com/');
+    expect(page).toContain('<strong>€0.30</strong>');
+    trip.budget.currency = 'JPY';
+    trip.budget.expenses = [{ description: 'Fare', amount: 101, paidBy: 'Alex' }];
+    expect(renderTripPage({ id: 'currency-test', trip }, 'https://example.com/')).toContain('JP¥101');
+    trip.budget.currency = 'KWD';
+    trip.budget.expenses = [{ description: 'Fee', amount: 1.005, paidBy: 'Alex' }];
+    expect(renderTripPage({ id: 'currency-test', trip }, 'https://example.com/')).toContain('1.005');
   });
 });
 

@@ -22,7 +22,8 @@ DTSTART:20260530T171000Z
 DTEND:20260530T204500Z
 SUMMARY:Train Boston South Station → Penn Station (NYC)
 LOCATION:Boston South Station
-DESCRIPTION:Amtrak. Arrival time is approximate.
+DESCRIPTION:Amtrak. Arrival time is approximate.\nBooking: Amtrak Boston 
+ → New York\nBooking date: 2026-05-30\nDeparts 13:10\, South Station
 END:VEVENT
 BEGIN:VEVENT
 UID:us-east-coast-2026-booking-hotel-tribeca@travel

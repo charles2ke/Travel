@@ -4,12 +4,32 @@ function bindBookingReferences(doc = document, storage) {
   if (!inputs.length) return;
   const key = `trip-refs:${window.location.pathname.split('/').pop().replace(/\.html$/, '')}`;
   let saved = {};
+  let warning;
+  const warn = () => {
+    if (!warning) {
+      warning = doc.createElement('p');
+      warning.className = 'muted screen-only';
+      warning.setAttribute('role', 'status');
+      warning.textContent = 'Browser storage is unavailable or full. References you enter may not be saved for your next visit; keep a separate copy.';
+      const table = doc.querySelector('#bookings table');
+      if (table?.parentNode) table.parentNode.insertBefore(warning, table);
+      else inputs[0].parentNode.insertBefore(warning, inputs[0].nextSibling);
+    }
+  };
   try {
     // Merely reading window.localStorage throws when the browser blocks storage.
     storage ||= window.localStorage;
-    saved = JSON.parse(storage.getItem(key)) || {};
+    const stored = storage.getItem(key);
+    if (stored) {
+      try {
+        saved = JSON.parse(stored) || {};
+      } catch {
+        saved = {};
+      }
+    }
   } catch {
     saved = {};
+    warn();
   }
   inputs.forEach((input) => {
     if (typeof saved[input.dataset.booking] === 'string') input.value = saved[input.dataset.booking];
@@ -18,7 +38,7 @@ function bindBookingReferences(doc = document, storage) {
       try {
         storage.setItem(key, JSON.stringify(saved));
       } catch {
-        /* Storage can be full or disabled; the value still prints. */
+        warn();
       }
     });
   });

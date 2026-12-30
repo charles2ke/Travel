@@ -211,10 +211,10 @@ function directionsUrl(cluster) {
 }
 
 function renderHint(from, to) {
-  if (to.travel) return `<li class="travel-hint">↓ ${escapeHtml(to.travel)}</li>`;
+  if (to.travel) return `<div class="travel-hint">↓ ${escapeHtml(to.travel)}</div>`;
   const hint = model.travelHint(from, to);
   if (!hint || hint.km < 0.05) return '';
-  return `<li class="travel-hint">↓ about ${hint.minutes} min by ${hint.mode === 'walk' ? 'foot' : hint.mode} · ${hint.km.toFixed(1)} km</li>`;
+  return `<div class="travel-hint">↓ about ${hint.minutes} min by ${hint.mode === 'walk' ? 'foot' : hint.mode} · ${hint.km.toFixed(1)} km</div>`;
 }
 
 function renderPhotos(photos = []) {
@@ -260,15 +260,15 @@ function renderDay({ id, trip }, day, index) {
   <div class="day-columns">
     <div>
       ${stops.length ? `<h3>Stops</h3>
-      <ol class="stops">
-${stops.map((stop, i) => `${i ? renderHint(stops[i - 1], stop) : ''}<li class="stop"><span class="stop-number" aria-hidden="true">${i + 1}</span><div><strong>${
+      <ol class="stops" role="list">
+${stops.map((stop, i) => `<li>${i ? renderHint(stops[i - 1], stop) : ''}<div class="stop"><span class="stop-number">${i + 1}</span><div><strong>${
     stop.time ? `<time>${stop.time}</time> ` : ''}${e(stop.name)}</strong>${
     stop.durationMinutes ? ` <span class="muted">(${duration(stop.durationMinutes * 60_000)})</span>` : ''}${
     stop.note ? `<br><span class="muted">${e(stop.note)}</span>` : ''}${
     stop.location || stop.link ? `<br><span class="stop-links">${[
       stop.location ? `<a href="${e(mapsSearch(stop.location))}" target="_blank" rel="noopener" aria-label="Map: ${e(stop.name)}">Map ↗</a>` : '',
       stop.link ? `<a href="${e(stop.link)}" target="_blank" rel="noopener" aria-label="Website: ${e(stop.name)}">Website ↗</a>` : '',
-    ].filter(Boolean).join(' ')}</span>` : ''}</div></li>`).filter(Boolean).join('\n')}
+    ].filter(Boolean).join(' ')}</span>` : ''}</div></div></li>`).filter(Boolean).join('\n')}
       </ol>` : ''}
     </div>
     <div>
@@ -298,10 +298,12 @@ function renderBudget(trip) {
   const e = escapeHtml;
   const { currency, estimates = [], expenses = [] } = trip.budget || {};
   if (!estimates.length && !expenses.length) return '';
+  const precision = model.currencyMinorDigits(currency);
   const money = (value) => e(new Intl.NumberFormat('en-IE', {
-    style: 'currency', currency, minimumFractionDigits: Number.isInteger(value) ? 0 : undefined,
+    style: 'currency', currency,
+    minimumFractionDigits: precision, maximumFractionDigits: precision,
   }).format(value));
-  const sum = (items, key) => Math.round(items.reduce((total, item) => total + item[key] * 100, 0)) / 100;
+  const sum = (items, key) => items.reduce((total, item) => total + model.amountToMinorUnits(item[key], currency), 0) / (10 ** precision);
   const range = (low, high) => (low === high ? money(low) : `${money(low)} – ${money(high)}`);
   const parts = [];
   if (estimates.length) {
@@ -311,7 +313,7 @@ ${estimates.map((i) => `<tr><td>${e(i.category)}</td><td>${range(i.low, i.high)}
 </tbody></table>`);
   }
   if (expenses.length) {
-    const transfers = model.settleExpenses(trip.travellers, expenses);
+    const transfers = model.settleExpenses(trip.travellers, expenses, currency);
     parts.push(`<table><thead><tr><th scope="col">Expense</th><th scope="col">Amount</th><th scope="col">Paid by</th><th scope="col">Split between</th></tr></thead><tbody>
 ${expenses.map((i) => `<tr><td>${e(i.description)}</td><td>${money(i.amount)}</td><td>${e(i.paidBy)}</td><td>${e((i.splitBetween || trip.travellers).join(', '))}</td></tr>`).join('\n')}
 <tr><th scope="row">Total</th><td colspan="3"><strong>${money(sum(expenses, 'amount'))}</strong></td></tr>
@@ -527,10 +529,12 @@ function buildSearchIndex({ trips, map, transport, itinerary }) {
   return [
     ...tripEntries,
     ...itinerarySections(itinerary),
-    ...Object.entries(map.visitedCities).flatMap(([country, cities]) => cities.map((city) => (
-      { type: 'Map', title: city, text: `Visited city in ${country}`, url: mapUrl(country) }))),
+    // The country dialog shows only the first five popular cities, so index no others.
+    ...Object.entries(map.visitedCities).flatMap(([country, cities]) => cities
+      .filter((city) => map.countryInfo[country] && map.popularCities[country]?.slice(0, 5).includes(city))
+      .map((city) => ({ type: 'Map', title: city, text: `Visited city in ${country}`, url: mapUrl(country) }))),
     ...Object.entries(map.countryInfo).map(([country, info]) => (
-      { type: 'Map', title: country, text: join(info.status, info.continent, info.summary, map.popularCities[country]), url: mapUrl(country) })),
+      { type: 'Map', title: country, text: join(info.status, info.continent, info.summary, map.popularCities[country]?.slice(0, 5)), url: mapUrl(country) })),
     ...transport.TRANSPORT_DATA.map((entry) => ({
       type: 'Transport', title: `${entry.name} public transport`, url: `${GUIDE_PAGE}?q=${encodeURIComponent(entry.name)}`,
       text: join(entry.modes.map((m) => transport.MODES[m].label), entry.highlights, entry.tip),
@@ -606,7 +610,7 @@ function build(root = ROOT) {
   return { trips: trips.length, pages: pages.length };
 }
 
-module.exports = { build, loadTrips, readMapData, computeStats, renderTripPage, renderMap, plainText, escapeHtml };
+module.exports = { build, buildSearchIndex, loadTrips, readMapData, computeStats, renderTripPage, renderMap, plainText, escapeHtml };
 
 if (require.main === module) {
   try {

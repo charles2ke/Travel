@@ -22,6 +22,8 @@ DTSTART:20260523T194900Z
 SUMMARY:Arrive: Flight Dublin Airport → JFK Terminal 4
 LOCATION:JFK Terminal 4
 DESCRIPTION:Delta. US preclearance is completed in Dublin before departure.
+ \nBooking: Delta Dublin → New York JFK\nBooking date: 2026-05-23\nLands 
+ 15:49 ET\, JFK Terminal 4
 END:VEVENT
 BEGIN:VEVENT
 UID:us-east-coast-2026-booking-hotel-midtown@travel

@@ -60,8 +60,31 @@ describe('trip page', () => {
     const blocked = jest.spyOn(window, 'localStorage', 'get').mockImplementation(() => { throw new Error('SecurityError'); });
     document.body.innerHTML = '<input class="booking-ref" data-booking="hotel">';
     expect(() => bindBookingReferences()).not.toThrow();
+    expect(document.querySelector('[role="status"]').textContent).toMatch(/storage is unavailable or full/);
     expect(() => document.querySelector('input').dispatchEvent(new Event('input'))).not.toThrow();
     blocked.mockRestore();
+  });
+
+  test('full storage warns that a reference may not persist', () => {
+    document.body.innerHTML = `<section id="bookings"><div class="table-wrap"><table><tbody>
+      <tr><td><input class="booking-ref" data-booking="hotel"></td></tr>
+      <tr><td><input class="booking-ref" data-booking="flight"></td></tr>
+    </tbody></table></div></section>`;
+    const storage = {
+      getItem: jest.fn(() => null),
+      setItem: jest.fn(() => { throw new Error('QuotaExceededError'); }),
+    };
+    bindBookingReferences(document, storage);
+    const inputs = document.querySelectorAll('input');
+    inputs[1].value = 'ABC';
+    expect(() => inputs[1].dispatchEvent(new Event('input'))).not.toThrow();
+    inputs[0].dispatchEvent(new Event('input'));
+    const warning = document.querySelector('[role="status"]');
+    const table = document.querySelector('#bookings table');
+    expect(warning.textContent).toMatch(/may not be saved for your next visit/);
+    expect(warning.parentElement).toBe(table.parentElement);
+    expect(warning.compareDocumentPosition(table) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(document.querySelectorAll('[role="status"]')).toHaveLength(1);
   });
 
   test('sharing falls back to copying, then to showing the link', async () => {

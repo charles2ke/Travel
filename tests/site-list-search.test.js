@@ -1,0 +1,63 @@
+/** @jest-environment node */
+'use strict';
+
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
+const test = globalThis.test || require('node:test');
+const { buildSearchIndex, readMapData, renderTripPage } = require('../.github/scripts/build-site');
+
+const root = path.join(__dirname, '..');
+
+test('stop list contains only numbered stops, with hints inside the destination item', () => {
+  const trip = JSON.parse(fs.readFileSync(path.join(root, 'data/trips/_template.json'), 'utf8'));
+  trip.days = [trip.days[0]];
+  trip.days[0].stops = [
+    { name: 'First', coords: [0, 0] },
+    { name: 'Second', coords: [0, 0.01] },
+    { name: 'Third', coords: [0, 0.01], travel: 'Bus & tram' },
+    { name: 'Fourth', coords: [0, 0.01] },
+  ];
+  const html = renderTripPage({ id: 'test', trip }, 'https://example.com/');
+  const list = html.match(/<ol class="stops" role="list">([\s\S]*?)<\/ol>/)[1];
+  const items = [...list.matchAll(/<li>([\s\S]*?)<\/li>/g)].map((match) => match[1]);
+  assert.equal(items.length, 4);
+  items.forEach((item, index) => {
+    assert.match(item, new RegExp(`<span class="stop-number">${index + 1}</span>`));
+    assert.match(item, new RegExp(trip.days[0].stops[index].name));
+  });
+  assert.doesNotMatch(items[0], /travel-hint/);
+  assert.match(items[1], /travel-hint.*about .* min by foot/);
+  assert.match(items[2], /travel-hint.*Bus &amp; tram/);
+  assert.doesNotMatch(items[3], /travel-hint/);
+});
+
+test('map search indexes only cities shown in the linked country dialog', () => {
+  const map = readMapData(root);
+  const entries = buildSearchIndex({
+    trips: [], map, transport: { TRANSPORT_DATA: [] }, itinerary: '<main></main>',
+  });
+  const france = entries.find((entry) => entry.type === 'Map' && entry.title === 'France');
+  assert.ok(france.text.includes(map.popularCities.France[4]));
+  assert.ok(!france.text.includes(map.popularCities.France[5]));
+  assert.equal(france.url, 'titos_travel_map_progress_with_cities.html?country=France');
+
+  const city = 'Beyond Five';
+  const synthetic = buildSearchIndex({
+    trips: [],
+    map: {
+      visitedCities: { 'Test Country': ['Five', city, 'Unlisted'], 'No Dialog': ['Hidden'] },
+      countryInfo: { 'Test Country': { summary: 'A destination' }, Empty: {} },
+      popularCities: { 'Test Country': ['One', 'Two', 'Three', 'Four', 'Five', city] },
+    },
+    transport: { TRANSPORT_DATA: [] },
+    itinerary: '<main></main>',
+  });
+  const country = synthetic.find((entry) => entry.title === 'Test Country');
+  assert.ok(country.text.includes('Five'));
+  assert.ok(!country.text.includes(city));
+  assert.equal(synthetic.find((entry) => entry.title === 'Five').url,
+    'titos_travel_map_progress_with_cities.html?country=Test%20Country');
+  assert.deepEqual(synthetic.filter((entry) => [city, 'Unlisted', 'Hidden'].includes(entry.title)), []);
+  assert.ok(synthetic.find((entry) => entry.title === 'Empty'));
+});

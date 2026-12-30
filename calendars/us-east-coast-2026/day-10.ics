@@ -20,6 +20,7 @@ DTSTAMP:20260523T000000Z
 DTSTART:20260602T020500Z
 SUMMARY:Flight JFK Terminal 4 → Dublin Airport
 LOCATION:JFK Terminal 4
-DESCRIPTION:Delta
+DESCRIPTION:Delta\nBooking: Delta New York JFK → Dublin\nBooking date: 20
+ 26-06-01\nDeparts 22:05 ET\, JFK Terminal 4
 END:VEVENT
 END:VCALENDAR

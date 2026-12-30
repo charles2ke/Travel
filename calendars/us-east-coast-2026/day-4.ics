@@ -24,7 +24,8 @@ DTEND:20260526T223000Z
 SUMMARY:Train Penn Station (NYC) → Union Station (Washington DC)
 LOCATION:Penn Station (NYC)
 DESCRIPTION:Amtrak. Expected arrival about 18:00–18:30\; the later time i
- s used here.
+ s used here.\nBooking: Amtrak New York → Washington DC\nBooking date: 20
+ 26-05-26\nDeparts 15:00\, Penn Station
 END:VEVENT
 BEGIN:VEVENT
 UID:us-east-coast-2026-booking-hotel-dc@travel

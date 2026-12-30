@@ -30,7 +30,8 @@ DTSTART:20260529T010000Z
 DTEND:20260529T023000Z
 SUMMARY:Flight Washington DC → Boston
 LOCATION:Washington DC
-DESCRIPTION:JetBlue. Arrival time is approximate.
+DESCRIPTION:JetBlue. Arrival time is approximate.\nBooking: JetBlue Washing
+ ton DC → Boston\nBooking date: 2026-05-28\nDeparts 21:00
 END:VEVENT
 BEGIN:VEVENT
 UID:us-east-coast-2026-booking-hotel-boston@travel
