@@ -26,3 +26,36 @@ test('activation removes the old runtime cache that could contain opaque failure
   expect(caches.delete).toHaveBeenCalledWith('travel-runtime-v1');
   expect(self.clients.claim).toHaveBeenCalled();
 });
+
+test('a runtime cache write failure does not prevent returning the network response', async () => {
+  const handlers = {};
+  const response = { ok: true, clone: jest.fn().mockReturnValue('response copy') };
+  const cache = {
+    match: jest.fn().mockResolvedValue(undefined),
+    put: jest.fn().mockRejectedValue(new Error('quota exceeded')),
+  };
+  const self = {
+    PRECACHE_VERSION: 'current',
+    location: { origin: 'https://travel.example' },
+    addEventListener: (type, handler) => { handlers[type] = handler; },
+  };
+  vm.runInNewContext(fs.readFileSync(path.join(__dirname, '../sw.js'), 'utf8'), {
+    self,
+    caches: { open: jest.fn().mockResolvedValue(cache) },
+    fetch: jest.fn().mockResolvedValue(response),
+    URL,
+    importScripts: () => {},
+  });
+
+  let fetchResponse;
+  handlers.fetch({
+    request: { method: 'GET', url: 'https://cdn.plot.ly/plotly.js' },
+    respondWith: (promise) => { fetchResponse = promise; },
+  });
+
+  await expect(fetchResponse).resolves.toBe(response);
+  expect(cache.put).toHaveBeenCalledWith(
+    { method: 'GET', url: 'https://cdn.plot.ly/plotly.js' },
+    'response copy',
+  );
+});

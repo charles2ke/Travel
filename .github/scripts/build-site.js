@@ -246,7 +246,7 @@ function renderDay({ id, trip }, day, index) {
   const maps = model.clusterStops(stops).map((cluster) => {
     const svg = renderMap(cluster, `Sketch map of day ${n}: ${cluster.map((c) => `${c.number} ${c.stop.name}`).join(', ')}`);
     if (!svg) return '';
-    const better = model.suggestOrder(cluster);
+    const better = cluster.length === stops.length ? model.suggestOrder(cluster) : null;
     // directionsUrl holds one city's mapped stops: an origin, a destination and up to 9 waypoints.
     const partial = cluster.length < stops.length || cluster.length > 11;
     return `<figure class="map-figure">${svg}<figcaption>${better
@@ -264,6 +264,7 @@ function renderDay({ id, trip }, day, index) {
 ${stops.map((stop, i) => `<li>${i ? renderHint(stops[i - 1], stop) : ''}<div class="stop"><span class="stop-number">${i + 1}</span><div><strong>${
     stop.time ? `<time>${stop.time}</time> ` : ''}${e(stop.name)}</strong>${
     stop.durationMinutes ? ` <span class="muted">(${duration(stop.durationMinutes * 60_000)})</span>` : ''}${
+    stop.location ? `<br><span class="muted">${e(stop.location)}</span>` : ''}${
     stop.note ? `<br><span class="muted">${e(stop.note)}</span>` : ''}${
     stop.location || stop.link ? `<br><span class="stop-links">${[
       stop.location ? `<a href="${e(mapsSearch(stop.location))}" target="_blank" rel="noopener" aria-label="Map: ${e(stop.name)}">Map ↗</a>` : '',
@@ -353,7 +354,7 @@ ${trip.days.map((day, i) => renderDay(entry, day, i)).join('\n')}
 ${renderBookings(trip)}
 ${renderBudget(trip)}`;
   const nav = `<div class="menu-wrap">
-        <button class="menu-button" id="daysMenuButton" type="button" aria-label="Days menu">☰</button>
+        <button class="menu-button" id="daysMenuButton" type="button" aria-label="Days menu" aria-controls="daysMenuPanel" aria-expanded="false">☰</button>
         <div class="menu-panel" id="daysMenuPanel">
           ${trip.days.map((day, i) => `<a href="#day-${i + 1}">Day ${i + 1} · ${e(day.title)}</a>`).join('\n          ')}
         </div>

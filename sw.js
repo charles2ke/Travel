@@ -73,7 +73,13 @@ async function cacheFirst(request) {
   } catch {
     return fetch(request); // A host without CORS still loads, but is not cached.
   }
-  if (response.ok) await cache.put(request, response.clone());
+  if (response.ok) {
+    try {
+      await cache.put(request, response.clone());
+    } catch {
+      // Runtime caching is opportunistic; the network response remains usable.
+    }
+  }
   return response;
 }
 

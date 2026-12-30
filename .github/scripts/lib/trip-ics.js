@@ -59,7 +59,7 @@ function dayEvents(trip, id, day, index) {
 
   stops.forEach((stop, i) => {
     if (!stop.time) return;
-    const start = zonedToUtc(day.date, stop.time, zone);
+    const start = zonedToUtc(day.date, stop.time, stop.timezone === undefined ? zone : stop.timezone);
     const end = stop.durationMinutes ? new Date(start.getTime() + stop.durationMinutes * 60_000) : null;
     events.push(event({ uid: `${uid}-stop-${i + 1}`, stamp, start, end, summary: stop.name, location: stop.location, description: stop.note }));
   });

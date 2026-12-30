@@ -230,8 +230,10 @@ describe('script.js — module exports', () => {
       <div id="fabCurrentDay">Day 1</div>
       <div id="expandAll"></div>
       <div id="collapseAll"></div>
-      <div id="daysMenuButton"></div>
-      <div id="daysMenuPanel"></div>
+      <div class="menu-wrap">
+        <button id="daysMenuButton" aria-controls="daysMenuPanel" aria-expanded="false"></button>
+        <div id="daysMenuPanel"><a href="#day-1">Day 1</a></div>
+      </div>
       <div id="photoSummaryModal"></div>
       <div id="photoSummaryTitle"></div>
       <div id="photoSummaryText"></div>
@@ -252,6 +254,30 @@ describe('script.js — module exports', () => {
 
   test('exports updateFabProgress function', () => {
     expect(typeof mod.updateFabProgress).toBe('function');
+  });
+
+  test('days menu keeps expanded state in sync when toggled and dismissed', () => {
+    const button = document.getElementById('daysMenuButton');
+    const panel = document.getElementById('daysMenuPanel');
+
+    button.click();
+    expect(button.getAttribute('aria-expanded')).toBe('true');
+    expect(panel.classList.contains('open')).toBe(true);
+
+    document.body.click();
+    expect(button.getAttribute('aria-expanded')).toBe('false');
+    expect(panel.classList.contains('open')).toBe(false);
+
+    button.click();
+    document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }));
+    expect(button.getAttribute('aria-expanded')).toBe('false');
+    expect(panel.classList.contains('open')).toBe(false);
+    expect(document.activeElement).toBe(button);
+
+    button.click();
+    panel.querySelector('a').click();
+    expect(button.getAttribute('aria-expanded')).toBe('false');
+    expect(panel.classList.contains('open')).toBe(false);
   });
 
   test('exports pictureSummaries object with 5 city keys', () => {

@@ -32,6 +32,26 @@ test('stop list contains only numbered stops, with hints inside the destination 
   assert.doesNotMatch(items[3], /travel-hint/);
 });
 
+test('only suggests complete routes and shows escaped stop locations', () => {
+  const trip = JSON.parse(fs.readFileSync(path.join(root, 'data/trips/_template.json'), 'utf8'));
+  trip.days = [trip.days[0]];
+  trip.days[0].stops = [0, 0.03, 0.01, 0.04].map((lon) => ({ name: String(lon), coords: [0, lon] }));
+  const render = () => renderTripPage({ id: 'test', trip }, 'https://example.com/');
+  assert.match(render(), /Shorter order:/);
+  trip.days[0].stops.splice(2, 0, { name: 'Meeting', location: '123 <Example> Street & Lisbon', time: '12:00' });
+  const html = render();
+  assert.doesNotMatch(html, /Shorter order:/);
+  assert.match(html, /<span class="muted">123 &lt;Example&gt; Street &amp; Lisbon<\/span>/);
+  assert.match(html, /Open partial route/);
+});
+
+test('trip days menu declares its controlled panel and initial collapsed state', () => {
+  const trip = JSON.parse(fs.readFileSync(path.join(root, 'data/trips/_template.json'), 'utf8'));
+  trip.days = [trip.days[0]];
+  const html = renderTripPage({ id: 'test', trip }, 'https://example.com/');
+  assert.match(html, /<button[^>]*id="daysMenuButton"[^>]*aria-controls="daysMenuPanel"[^>]*aria-expanded="false"/);
+});
+
 test('map search indexes only cities shown in the linked country dialog', () => {
   const map = readMapData(root);
   const entries = buildSearchIndex({

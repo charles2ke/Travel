@@ -140,10 +140,12 @@ function validateTrip(trip, id) {
     checkPhotos(day.photos, `${at}.photos`);
     list(day.stops, `${at}.stops`).forEach((stop, j) => {
       const where = `${at}.stops[${j}]`;
+      const stopZone = stop.timezone === undefined ? zone : stop.timezone;
       check(text(stop.name), `${where}.name is required`);
+      check(stop.timezone === undefined || isTimezone(stop.timezone), `${where}.timezone is not a known IANA name`);
       check(stop.time === undefined || isTime(stop.time), `${where}.time must be HH:MM`);
-      check(stop.time === undefined || isZonedLocalTime(day.date, stop.time, day.timezone || trip.timezone),
-        `${where}.time is a nonexistent local time (DST gap) in ${day.timezone || trip.timezone}`);
+      check(stop.time === undefined || isZonedLocalTime(day.date, stop.time, stopZone),
+        `${where}.time is a nonexistent local time (DST gap) in ${stopZone}`);
       check(stop.durationMinutes === undefined || (Number.isInteger(stop.durationMinutes) && stop.durationMinutes > 0),
         `${where}.durationMinutes must be a positive whole number`);
       check(stop.link === undefined || isHttpUrl(stop.link), `${where}.link must be an http(s) url`);

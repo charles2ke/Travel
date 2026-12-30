@@ -43,6 +43,10 @@ differs from the trip), `stops`, `legs` and `photos`.
   stop-order suggestion
 - `time` (`HH:MM`, 24-hour) and `durationMinutes`; only timed stops become timed
   calendar events
+- `timezone`: IANA name for the stop's local time, overriding the day and trip
+  timezones for validation and calendar export. Without it, the day timezone
+  applies, or the trip timezone if the day has none. Local times in daylight-saving
+  gaps are invalid.
 - `travel`: replaces the estimated travel time from the previous stop
 - `note` and `link`
 

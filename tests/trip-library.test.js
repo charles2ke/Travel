@@ -325,4 +325,10 @@ describe('content checks', () => {
     ], new Date('2026-12-29T00:00:00Z'));
     expect(result.map((line) => line.split(':')[0])).toEqual(['none', 'old', 'future']);
   });
+
+  test.each(['not-a-date', '2026-02-31', '2026-2-03'])(
+    'flags invalid verification date %s', (date) => {
+      expect(links.checkFreshness([{ name: 'entry', date }], new Date('2026-12-29T00:00:00Z')))
+        .toEqual([`entry: invalid last verified date ${date}`]);
+    });
 });

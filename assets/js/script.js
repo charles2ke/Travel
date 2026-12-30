@@ -34,15 +34,26 @@ window.addEventListener('afterprint', () => {
 const menuButton = document.getElementById('daysMenuButton');
 const menuPanel = document.getElementById('daysMenuPanel');
 if (menuButton && menuPanel) {
+  const setMenuOpen = (open) => {
+    menuPanel.classList.toggle('open', open);
+    menuButton.setAttribute('aria-expanded', String(open));
+  };
+  setMenuOpen(menuPanel.classList.contains('open'));
   menuButton.addEventListener('click', (e) => {
     e.preventDefault();
     e.stopPropagation();
-    menuPanel.classList.toggle('open');
+    setMenuOpen(!menuPanel.classList.contains('open'));
   });
   document.addEventListener('click', (e) => {
-    if (!e.target.closest('.menu-wrap')) menuPanel.classList.remove('open');
+    if (!e.target.closest('.menu-wrap')) setMenuOpen(false);
   });
-  menuPanel.querySelectorAll('a').forEach(a => a.addEventListener('click', () => menuPanel.classList.remove('open')));
+  menuPanel.querySelectorAll('a').forEach(a => a.addEventListener('click', () => setMenuOpen(false)));
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && menuPanel.classList.contains('open')) {
+      setMenuOpen(false);
+      menuButton.focus();
+    }
+  });
 }
 
 function updateTopClocks() {

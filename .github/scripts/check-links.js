@@ -111,7 +111,13 @@ async function checkExternal(urls, fetchImpl = fetch) {
 function checkFreshness(entries, now = new Date()) {
   return entries.flatMap(({ name, date }) => {
     if (!date) return [`${name}: never verified`];
-    const age = Math.floor((now - new Date(`${date}T00:00:00Z`)) / 86_400_000);
+    const parsedDate = typeof date === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(date)
+      ? new Date(`${date}T00:00:00Z`)
+      : null;
+    if (!parsedDate || Number.isNaN(parsedDate.getTime()) || parsedDate.toISOString().slice(0, 10) !== date) {
+      return [`${name}: invalid last verified date ${date}`];
+    }
+    const age = Math.floor((now - parsedDate) / 86_400_000);
     if (age < 0) return [`${name}: last verified date ${date} is in the future`];
     return age > MAX_AGE_DAYS ? [`${name}: last verified ${age} days ago (${date})`] : [];
   });
