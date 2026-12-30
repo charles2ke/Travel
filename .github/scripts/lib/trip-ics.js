@@ -70,36 +70,31 @@ function dayEvents(trip, id, day, index) {
 
   trip.days.forEach((sourceDay, sourceIndex) => {
     (sourceDay.legs || []).forEach((leg, legIndex) => {
-      if (leg.depart) {
-        if (sourceDay.date !== day.date) return;
-      } else if (leg.arrive) {
-        if (leg.arriveDate && leg.arriveDate !== day.date) return;
-        if (!leg.arriveDate && sourceDay.date !== day.date) return;
-      } else if (sourceDay.date !== day.date) {
-        return;
-      }
+      // Arrival-only legs go on the arrival day; outside the trip they stay with the source day.
+      const exportDate = !leg.depart && trip.days.some((d) => d.date === leg.arriveDate) ? leg.arriveDate : sourceDay.date;
+      if (exportDate !== day.date) return;
 
-    const { start, end } = legTimes(trip, sourceDay, leg);
-    if (!start && !end) return;
-    const booking = (trip.bookings || []).find((b) => replacesBooking(leg, b, sourceDay.date));
-    const legUid = sourceDay.date === day.date
-      ? `${uid}-leg-${legIndex + 1}`
-      : `${uid}-leg-${sourceIndex + 1}-${legIndex + 1}`;
-    events.push(event({
-      uid: legUid, stamp,
-      start: start || end,
-      end: start ? end : null,
-      summary: `${start ? '' : 'Arrive: '}${leg.mode[0].toUpperCase()}${leg.mode.slice(1)} ${leg.from} → ${leg.to}`,
-      location: start ? leg.from : leg.to,
-      description: [
-        leg.note,
-        booking && `Booking: ${booking.title}`,
-        booking && `Booking date: ${booking.date}${booking.time ? ` ${booking.time}` : ''}`,
-        booking?.endDate && `Booking end date: ${booking.endDate}`,
-        booking?.location && `Booking location: ${booking.location}`,
-        booking?.note,
-      ].filter(Boolean).join('\n'),
-    }));
+      const { start, end } = legTimes(trip, sourceDay, leg);
+      if (!start && !end) return;
+      const booking = (trip.bookings || []).find((b) => replacesBooking(leg, b, sourceDay.date));
+      const legUid = sourceDay.date === day.date
+        ? `${uid}-leg-${legIndex + 1}`
+        : `${uid}-leg-${sourceIndex + 1}-${legIndex + 1}`;
+      events.push(event({
+        uid: legUid, stamp,
+        start: start || end,
+        end: start ? end : null,
+        summary: `${start ? '' : 'Arrive: '}${leg.mode[0].toUpperCase()}${leg.mode.slice(1)} ${leg.from} → ${leg.to}`,
+        location: start ? leg.from : leg.to,
+        description: [
+          leg.note,
+          booking && `Booking: ${booking.title}`,
+          booking && `Booking date: ${booking.date}${booking.time ? ` ${booking.time}` : ''}`,
+          booking?.endDate && `Booking end date: ${booking.endDate}`,
+          booking?.location && `Booking location: ${booking.location}`,
+          booking?.note,
+        ].filter(Boolean).join('\n'),
+      }));
     });
   });
 
@@ -118,8 +113,9 @@ function dayEvents(trip, id, day, index) {
     }));
   });
   // A timed event has no room for the end date, so it gets an all-day event of its own, on
-  // that day. An end date after the trip stays with the start so that it is not lost.
-  bookings.filter((b) => b.time && b.endDate && day.date === (b.endDate > trip.endDate ? b.date : b.endDate)).forEach((booking) => {
+  // that day. So does a booking whose start is shown as a leg. An end date after the trip
+  // stays with the start so that it is not lost.
+  (trip.bookings || []).filter((b) => b.endDate && (b.time || shownAsLeg(b)) && day.date === (b.endDate > trip.endDate ? b.date : b.endDate)).forEach((booking) => {
     events.push(event({
       uid: `${id}-booking-${booking.id}-end`, stamp, date: booking.endDate,
       summary: `${booking.type === 'hotel' ? 'Check-out' : 'Ends'}: ${booking.title}`, location: booking.location,

@@ -98,6 +98,32 @@ test('a timed booking remains when a same-ID leg departs on another day', () => 
   assert.ok(all.some((item) => item.includes('UID:x-booking-flight-out@travel')));
 });
 
+test('arrival-only legs arriving after the trip stay with their source day', () => {
+  const data = trip();
+  const [leg] = data.days[0].legs;
+  delete leg.depart;
+  leg.arriveDate = '2027-03-08';
+  for (const calendar of [ics.tripCalendar(data, 'x'), ics.dayCalendar(data, 'x', 0)]) {
+    const matches = events(calendar).filter((item) => item.includes('UID:x-day-1-leg-1@travel'));
+    assert.equal(matches.length, 1);
+    assert.match(matches[0], /DTSTART:20270308T/);
+    assert.match(matches[0], /Booking: /);
+  }
+});
+
+test('bookings shown as legs still get an end event', () => {
+  for (const time of ['13:00', undefined]) {
+    const data = trip();
+    Object.assign(data.bookings[0], { type: 'car', title: 'Car', time, endDate: '2027-03-06' });
+    for (const calendar of [ics.tripCalendar(data, 'x'), ics.dayCalendar(data, 'x', 1)]) {
+      const ends = events(calendar).filter((item) => item.includes('UID:x-booking-flight-out-end@travel'));
+      assert.equal(ends.length, 1);
+      assert.match(ends[0], /DTSTART;VALUE=DATE:20270306[\s\S]*SUMMARY:Ends: Car/);
+    }
+    assert.ok(!ics.tripCalendar(data, 'x').includes('UID:x-booking-flight-out@travel'));
+  }
+});
+
 test('booking IDs ending in -end cannot collide with checkout UIDs', () => {
   const data = trip();
   data.days.forEach((day) => { day.legs = []; });
