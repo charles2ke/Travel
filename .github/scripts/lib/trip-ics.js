@@ -43,7 +43,7 @@ function event({ uid, stamp, summary, start, end, date, endDate, location, descr
   ];
 }
 
-function dayEvents(trip, id, day, index) {
+function dayEvents(trip, id, day, index, includeOngoing = false) {
   const stamp = `${dateValue(trip.startDate)}T000000Z`;
   const uid = `${id}-day-${index + 1}`;
   const zone = day.timezone || trip.timezone;
@@ -103,7 +103,10 @@ function dayEvents(trip, id, day, index) {
   const legs = trip.days.flatMap((d) => (d.legs || []).map((leg) => ({ leg, date: d.date })));
   const shownAsLeg = (b) => legs.some(({ leg, date }) => replacesBooking(leg, b, date));
   const bookings = (trip.bookings || []).filter((b) => !shownAsLeg(b));
-  bookings.filter((b) => b.date === day.date).forEach((booking) => {
+  // A day calendar also needs the all-day bookings that started earlier and still cover it.
+  // The trip calendar already has them from their start day.
+  const ongoing = (b) => includeOngoing && !b.time && b.date < day.date && day.date < b.endDate;
+  bookings.filter((b) => b.date === day.date || ongoing(b)).forEach((booking) => {
     events.push(event({
       // The underscore is outside the allowed booking-id alphabet, separating starts
       // whose IDs end in "-end" from the existing checkout UID namespace.
@@ -132,7 +135,7 @@ function calendar(name, events) {
 }
 
 const dayCalendar = (trip, id, index) =>
-  calendar(`${trip.title} – day ${index + 1}`, dayEvents(trip, id, trip.days[index], index));
+  calendar(`${trip.title} – day ${index + 1}`, dayEvents(trip, id, trip.days[index], index, true));
 
 const tripCalendar = (trip, id) =>
   calendar(trip.title, trip.days.flatMap((day, i) => dayEvents(trip, id, day, i)));

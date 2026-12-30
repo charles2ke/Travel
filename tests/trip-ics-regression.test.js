@@ -124,6 +124,22 @@ test('bookings shown as legs still get an end event', () => {
   }
 });
 
+test('day calendars include ongoing all-day bookings without duplicating them in the trip calendar', () => {
+  const data = trip();
+  data.days.forEach((day) => { day.legs = []; });
+  data.bookings = [{ id: 'hotel', type: 'hotel', title: 'Hotel', date: '2027-03-05', endDate: '2027-03-07' }];
+  const stays = (calendar) => events(calendar).filter((item) => item.includes('UID:x-booking-hotel@travel'));
+  for (const index of [0, 1]) {
+    const matches = stays(ics.dayCalendar(data, 'x', index));
+    assert.equal(matches.length, 1);
+    assert.match(matches[0], /DTSTART;VALUE=DATE:20270305\r\nDTEND;VALUE=DATE:20270307/);
+  }
+  assert.equal(stays(ics.tripCalendar(data, 'x')).length, 1);
+
+  data.bookings[0].endDate = '2027-03-06';
+  assert.equal(stays(ics.dayCalendar(data, 'x', 1)).length, 0);
+});
+
 test('booking IDs ending in -end cannot collide with checkout UIDs', () => {
   const data = trip();
   data.days.forEach((day) => { day.legs = []; });
