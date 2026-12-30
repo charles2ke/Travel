@@ -247,8 +247,10 @@ function renderDay({ id, trip }, day, index) {
     const svg = renderMap(cluster, `Sketch map of day ${n}: ${cluster.map((c) => `${c.number} ${c.stop.name}`).join(', ')}`);
     if (!svg) return '';
     const better = model.suggestOrder(cluster);
+    // directionsUrl holds one city's mapped stops: an origin, a destination and up to 9 waypoints.
+    const partial = cluster.length < stops.length || cluster.length > 11;
     return `<figure class="map-figure">${svg}<figcaption>${better
-      ? `<strong>Shorter order:</strong> ${better.order.map((c) => c.number).join(' → ')} saves about ${better.savedKm.toFixed(1)} km. ` : ''}<a class="screen-only" href="${e(directionsUrl(cluster))}" target="_blank" rel="noopener">Open route in Google Maps ↗</a></figcaption></figure>`;
+      ? `<strong>Shorter order:</strong> ${better.order.map((c) => c.number).join(' → ')} saves about ${better.savedKm.toFixed(1)} km. ` : ''}<a class="screen-only" href="${e(directionsUrl(cluster))}" target="_blank" rel="noopener">${partial ? 'Open partial route (not every stop)' : 'Open route'} in Google Maps ↗</a></figcaption></figure>`;
   }).join('');
 
   return `<section class="card section-card trip-day" id="day-${n}" aria-labelledby="day-${n}-title">
@@ -287,7 +289,7 @@ function renderBookings(trip) {
   <p class="muted screen-only">Booking references you type here stay in this browser and appear on your printout. They are never uploaded or included in shared links or calendar files.</p>
   <div class="table-wrap"><table><thead><tr><th scope="col">Booking</th><th scope="col">Dates</th><th scope="col">Details</th><th scope="col">Reference</th></tr></thead><tbody>
 ${trip.bookings.map((b) => `<tr id="booking-${b.id}"><td>${model.BOOKING_TYPES[b.type]} ${e(b.title)}</td><td>${shortDate(b.date)}${b.time ? ` ${b.time}` : ''}${
-    b.endDate ? ` – ${shortDate(b.endDate)}` : ''}</td><td>${b.note ? e(b.note) : ''}</td><td><input class="booking-ref" type="text" data-booking="${b.id}" placeholder="Booking reference" value="${e(b.reference || '')}" autocomplete="off" aria-label="Reference for ${e(b.title)}"></td></tr>`).join('\n')}
+    b.endDate ? ` – ${shortDate(b.endDate)}` : ''}</td><td>${[b.location, b.note].filter(Boolean).map(e).join('<br>')}</td><td><input class="booking-ref" type="text" data-booking="${b.id}" placeholder="Booking reference" value="${e(b.reference || '')}" autocomplete="off" aria-label="Reference for ${e(b.title)}"></td></tr>`).join('\n')}
 </tbody></table></div>
 </section>`;
 }
@@ -518,7 +520,7 @@ function buildSearchIndex({ trips, map, transport, itinerary }) {
     { type: 'Trip', title: trip.title, text: join(trip.summary, trip.cities, trip.countries, (trip.bookings || []).map((b) => [b.title, b.note])), url: `trips/${id}.html` },
     ...trip.days.map((day, i) => ({
       type: 'Trip', title: `Day ${i + 1}: ${day.title} — ${trip.title}`, url: `trips/${id}.html#day-${i + 1}`,
-      text: join(day.city, day.note, (day.stops || []).map((s) => [s.name, s.note]), (day.legs || []).map((l) => [l.mode, l.from, l.to, l.note])),
+      text: join(day.city, day.note, (day.stops || []).map((s) => [s.name, s.location, s.travel, s.note]), (day.legs || []).map((l) => [l.mode, l.from, l.to, l.note])),
     })),
   ]);
   const mapUrl = (country) => `${MAP_PAGE}?country=${encodeURIComponent(country)}`;
@@ -583,6 +585,8 @@ function build(root = ROOT) {
   const index = injectTripCards(read('index.html'), trips);
 
   ['trips', 'calendars'].forEach((dir) => fs.rmSync(path.join(root, dir), { recursive: true, force: true }));
+  // Deployment copies both folders, so they must exist even with no trips.
+  ['trips', 'calendars'].forEach((dir) => fs.mkdirSync(path.join(root, dir)));
   write('index.html', index);
   trips.forEach((entry) => {
     const { id, trip } = entry;

@@ -211,12 +211,15 @@ document.querySelectorAll('#daysMenuPanel a[href^="#day"]').forEach((link) => {
   });
 });
 
-window.addEventListener('hashchange', () => {
-  const target = document.querySelector(window.location.hash);
-  if (target && target.classList.contains('day-section')) {
-    setFabCurrentDayFromCard(target);
-  }
-});
+// Open a collapsed day when a link or search result points at it.
+function showHashTarget() {
+  const target = document.getElementById(window.location.hash.slice(1));
+  const details = target?.closest('details');
+  if (details) details.open = true;
+  if (target?.classList.contains('day-section')) setFabCurrentDayFromCard(target);
+}
+window.addEventListener('hashchange', showHashTarget);
+showHashTarget();
 
 
 

@@ -93,7 +93,7 @@ function validateTrip(trip, id) {
   const bookingIds = new Set();
   bookings.forEach((booking, i) => {
     const at = `bookings[${i}]`;
-    check(/^[a-z0-9-]+$/.test(booking.id), `${at}.id must use lowercase letters, digits and hyphens`);
+    check(text(booking.id) && /^[a-z0-9-]+$/.test(booking.id), `${at}.id must use lowercase letters, digits and hyphens`);
     check(!bookingIds.has(booking.id), `${at}.id "${booking.id}" is used twice`);
     bookingIds.add(booking.id);
     check(Object.hasOwn(BOOKING_TYPES, booking.type), `${at}.type must be one of ${Object.keys(BOOKING_TYPES).join(', ')}`);
@@ -231,7 +231,8 @@ function clusterStops(stops) {
   stops.forEach((stop, index) => {
     if (!stop.coords) return;
     const current = clusters.at(-1);
-    const entry = { stop, number: index + 1 };
+    // A travel note on the next stop describes the transfer from this one.
+    const entry = { stop, number: index + 1, startsTransfer: Boolean(stops[index + 1]?.travel) };
     if (current && distanceKm(current.at(-1).stop.coords, stop.coords) <= CLUSTER_KM) current.push(entry);
     else clusters.push([entry]);
   });
@@ -244,12 +245,12 @@ function routeKm(entries) {
 
 /**
  * Suggest a shorter order, keeping the first and last stops, timed stops and
- * stops with an explicit travel note in place. Returns null unless it saves
+ * both ends of a transfer with an explicit travel note in place. Returns null unless it saves
  * at least 15% of the distance.
  */
 function suggestOrder(cluster) {
   const movable = cluster.map((_, i) => i).slice(1, -1)
-    .filter((i) => !cluster[i].stop.time && !cluster[i].stop.travel);
+    .filter((i) => !cluster[i].stop.time && !cluster[i].stop.travel && !cluster[i].startsTransfer);
   if (movable.length < 2 || movable.length > MAX_REORDER) return null;
 
   const current = routeKm(cluster);

@@ -14,7 +14,7 @@ const path = require('path');
 const ROOT    = path.join(__dirname, '..');
 const SCRIPTS = path.join(ROOT, '.github', 'scripts');
 
-const { build } = require(path.join(SCRIPTS, 'build-site.js'));
+const { build, renderTripPage } = require(path.join(SCRIPTS, 'build-site.js'));
 const { extractPages, generateReadme } = require(path.join(SCRIPTS, 'update-readme.js'));
 const links = require(path.join(SCRIPTS, 'check-links.js'));
 const model = require(path.join(SCRIPTS, 'lib', 'trip-model.js'));
@@ -75,6 +75,25 @@ describe('adding one data file', () => {
     expect(fs.existsSync(path.join(dir, 'trips', '_template.html'))).toBe(false);
   });
 
+  test('search covers stop locations, travel notes and the cities the map shows', () => {
+    const entries = JSON.parse(read('search-index.json'));
+    expect(entries.find((e) => e.url === 'trips/us-east-coast-2026.html#day-3').text).toContain('Statue City Cruises');
+    const spain = entries.find((e) => e.type === 'Map' && e.title === 'Spain').text;
+    expect(spain).toContain('Alicante');
+    expect(spain).not.toContain('Granada');
+  });
+
+  test('labels partial routes and shows booking locations', () => {
+    const trip = template();
+    trip.bookings[0].location = 'Terminal <1>';
+    const page = () => renderTripPage({ id: 'x', trip }, 'https://example.com/');
+    expect(page()).toContain('Terminal &lt;1&gt;');
+    trip.days[0].stops = [0, 0.01].map((lon) => ({ name: String(lon), coords: [0, lon] }));
+    expect(page()).toContain('>Open route in Google Maps');
+    trip.days[0].stops.push({ name: 'Unmapped', location: 'Somewhere' });
+    expect(page()).toContain('>Open partial route (not every stop) in Google Maps');
+  });
+
   test('invalid data stops the build and leaves the site untouched', () => {
     const before = read('index.html');
     const bad = path.join(dir, 'data', 'trips', 'bad.json');
@@ -95,6 +114,13 @@ describe('adding one data file', () => {
     expect(fs.existsSync(path.join(dir, 'trips', 'lisbon-2027.html'))).toBe(false);
     expect(read('index.html')).not.toContain('lisbon-2027');
   });
+
+  test('keeps the deployed folders when no trips are left', () => {
+    fs.readdirSync(path.join(dir, 'data', 'trips')).forEach((file) => fs.rmSync(path.join(dir, 'data', 'trips', file)));
+    build(dir);
+    expect(fs.readdirSync(path.join(dir, 'trips'))).toEqual([]);
+    expect(fs.readdirSync(path.join(dir, 'calendars'))).toEqual([]);
+  });
 });
 
 describe('trip validation', () => {
@@ -109,6 +135,7 @@ describe('trip validation', () => {
     ['unknown booking', (t) => { t.days[0].legs[0].booking = 'nope'; }, /not in bookings/],
     ['payer not travelling', (t) => { t.budget.expenses[0].paidBy = 'Zoe'; }, /paidBy/],
     ['arrival before departure', (t) => { t.days[0].legs[0].arrive = '09:00'; }, /arrives before it departs/],
+    ['missing booking id', (t) => { delete t.bookings[0].id; }, /bookings\[0\]\.id/],
   ])('reports %s', (_name, change, message) => {
     const trip = template();
     change(trip);
@@ -138,6 +165,14 @@ describe('calculations', () => {
     expect(suggest().order.map((e) => e.number)).toEqual([1, 3, 2, 4]);
     stops[1].time = '12:00';
     expect(suggest()).toBeNull();
+  });
+
+  test('keeps both ends of a noted transfer in place', () => {
+    const stops = [0, 0.03, 0.01, 0.04, 0.02, 0.05].map((lon) => ({ name: String(lon), coords: [0, lon] }));
+    stops[2].travel = 'Ferry';
+    const order = model.suggestOrder(model.clusterStops(stops)[0])?.order.map((e) => e.number);
+    if (order) expect(order.indexOf(3)).toBe(order.indexOf(2) + 1);
+    expect(order?.[1] ?? 2).toBe(2);
   });
 
   test('expense shares settle exactly, including odd cents', () => {
@@ -176,6 +211,25 @@ describe('calendar export', () => {
     expect(unfold(ics.dayCalendar(night, 'x', 0))).toContain('DTSTART:20270306T030500Z\r\nDTEND:20270306T094000Z');
   });
 
+  test('a leg with only an arrival does not replace a timed booking', () => {
+    const late = template();
+    const [leg] = late.days[0].legs;
+    delete leg.depart;
+    late.bookings.find((b) => b.id === leg.booking).time = '14:00';
+    expect(ics.tripCalendar(late, 'x')).toContain(`UID:x-booking-${leg.booking}@travel`);
+  });
+
+  test('a timed stay keeps its check-out date', () => {
+    const stay = template();
+    stay.bookings = [{ id: 'hotel', type: 'hotel', title: 'Hotel', date: '2027-03-05', endDate: '2027-03-07', time: '15:00' }];
+    stay.days.forEach((day) => delete day.legs);
+    expect(unfold(ics.tripCalendar(stay, 'x'))).toMatch(/UID:x-booking-hotel-end@travel[\s\S]*?DTSTART;VALUE=DATE:20270307\r\n[\s\S]*?SUMMARY:Check-out: Hotel/);
+
+    Object.assign(stay.bookings[0], { date: stay.days[0].date, endDate: stay.days[1].date });
+    expect(ics.dayCalendar(stay, 'x', 0)).not.toContain('booking-hotel-end');
+    expect(ics.dayCalendar(stay, 'x', 1)).toContain('UID:x-booking-hotel-end@travel');
+  });
+
   test('a day calendar holds only that day', () => {
     expect(ics.dayCalendar(trip, 'lisbon-2027', 1)).not.toContain('20270305T193000Z');
   });
@@ -209,6 +263,11 @@ describe('content checks', () => {
     'HTTP %i is %s', async (status, state) => {
       expect((await links.checkUrl('https://x.test/', async () => new Response(null, { status }))).state).toBe(state);
     });
+
+  test('ignores links in comments and script bodies', () => {
+    const html = '<!-- <a href="a"> --!><script src="s.js">"<a href=\'b\'>"; x = `<a href="c">`</script\t\n bar><a href="d">';
+    expect(links.extractLinks(html)).toEqual(['s.js', 'd']);
+  });
 
   test('unknown hosts are broken but timeouts are only unverified', async () => {
     const failing = (error) => async () => { throw error; };

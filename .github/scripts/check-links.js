@@ -34,8 +34,9 @@ function htmlPages(root) {
 
 /** Every href/src in the markup, ignoring script bodies, templates and preconnect hints. */
 function extractLinks(html) {
-  const markup = html.replace(/(<script\b[^>]*>)[\s\S]*?<\/script\s*>/gi, '$1').replace(/<!--[\s\S]*?-->/g, '');
-  return [...markup.matchAll(/<\w[^>]*>/g)].map((m) => m[0])
+  // One pass over comments, scripts and tags: only the tags (and a script's opening tag) are kept.
+  const tokens = /<!--[\s\S]*?--!?>|(<script\b[^>]*>)[\s\S]*?<\/script\b[^>]*>|(<\w[^>]*>)/gi;
+  return [...html.matchAll(tokens)].map((m) => m[1] || m[2]).filter(Boolean)
     .filter((tag) => !/\brel="(?:preconnect|canonical)"/.test(tag))
     .flatMap((tag) => [...tag.matchAll(/\s(?:href|src)="([^"]*)"/g)].map((m) => plainText(m[1])))
     .filter(Boolean);

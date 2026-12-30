@@ -1,10 +1,12 @@
 /* Trip page actions: private booking references, printing and sharing. */
-function bindBookingReferences(doc = document, storage = window.localStorage) {
+function bindBookingReferences(doc = document, storage) {
   const inputs = Array.from(doc.querySelectorAll('.booking-ref'));
   if (!inputs.length) return;
   const key = `trip-refs:${window.location.pathname.split('/').pop().replace(/\.html$/, '')}`;
   let saved = {};
   try {
+    // Merely reading window.localStorage throws when the browser blocks storage.
+    storage ||= window.localStorage;
     saved = JSON.parse(storage.getItem(key)) || {};
   } catch {
     saved = {};

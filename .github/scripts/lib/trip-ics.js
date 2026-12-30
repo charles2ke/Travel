@@ -75,13 +75,24 @@ function dayEvents(trip, id, day, index) {
     }));
   });
 
-  // Bookings already shown as a timed transport leg are not repeated.
-  const timedLegs = new Set(trip.days.flatMap((d) => (d.legs || []).filter((l) => l.depart || l.arrive).map((l) => l.booking)));
-  (trip.bookings || []).filter((b) => b.date === day.date && !timedLegs.has(b.id)).forEach((booking) => {
+  // Bookings already shown as a timed transport leg are not repeated. A booking with its
+  // own time is only repeated by a leg that has the departure, not just the arrival.
+  const legs = trip.days.flatMap((d) => d.legs || []);
+  const shownAsLeg = (b) => legs.some((l) => l.booking === b.id && (l.depart || (!b.time && l.arrive)));
+  const bookings = (trip.bookings || []).filter((b) => !shownAsLeg(b));
+  bookings.filter((b) => b.date === day.date).forEach((booking) => {
     events.push(event({
       uid: `${id}-booking-${booking.id}`, stamp,
       ...(booking.time ? { start: zonedToUtc(booking.date, booking.time, zone) } : { date: booking.date, endDate: booking.endDate }),
       summary: booking.title, location: booking.location, description: booking.note,
+    }));
+  });
+  // A timed event has no room for the end date, so it gets an all-day event of its own, on
+  // that day. An end date after the trip stays with the start so that it is not lost.
+  bookings.filter((b) => b.time && b.endDate && day.date === (b.endDate > trip.endDate ? b.date : b.endDate)).forEach((booking) => {
+    events.push(event({
+      uid: `${id}-booking-${booking.id}-end`, stamp, date: booking.endDate,
+      summary: `${booking.type === 'hotel' ? 'Check-out' : 'Ends'}: ${booking.title}`, location: booking.location,
     }));
   });
   return events.flat();

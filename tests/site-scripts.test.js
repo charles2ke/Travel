@@ -56,6 +56,14 @@ describe('trip page', () => {
     expect(document.querySelector('input').value).toBe('ABC');
   });
 
+  test('blocked storage does not stop the page', () => {
+    const blocked = jest.spyOn(window, 'localStorage', 'get').mockImplementation(() => { throw new Error('SecurityError'); });
+    document.body.innerHTML = '<input class="booking-ref" data-booking="hotel">';
+    expect(() => bindBookingReferences()).not.toThrow();
+    expect(() => document.querySelector('input').dispatchEvent(new Event('input'))).not.toThrow();
+    blocked.mockRestore();
+  });
+
   test('sharing falls back to copying, then to showing the link', async () => {
     const status = document.createElement('p');
     const writeText = jest.fn().mockResolvedValue();

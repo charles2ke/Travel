@@ -66,8 +66,14 @@ async function cacheFirst(request) {
   const cache = await caches.open(RUNTIME);
   const cached = await cache.match(request);
   if (cached) return cached;
-  const response = await fetch(request);
-  if (response.ok || response.type === 'opaque') await cache.put(request, response.clone());
+  // Ask with CORS so the status is readable: an opaque failure would be cached for good.
+  let response;
+  try {
+    response = await fetch(request.url, { mode: 'cors', credentials: 'omit' });
+  } catch {
+    return fetch(request); // A host without CORS still loads, but is not cached.
+  }
+  if (response.ok) await cache.put(request, response.clone());
   return response;
 }
 

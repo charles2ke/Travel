@@ -69,6 +69,13 @@ test('one search box covers the trip, map and transport guide', async ({ page },
   await expect(page.locator('#dialogCountry')).toHaveText('Poland');
 });
 
+test('links to a collapsed itinerary day open it', async ({ page }) => {
+  await page.goto(`${GUIDE}#day4`);
+  await expect(page.locator('#day4')).toHaveAttribute('open', '');
+  await page.evaluate(() => { window.location.hash = 'day7'; });
+  await expect(page.locator('#day7')).toHaveAttribute('open', '');
+});
+
 test('weekend planner puts the details in the prompt', async ({ page }) => {
   await page.goto('/weekend-from-dublin.html');
   await page.getByLabel('Destination').fill('Porto');
