@@ -1,6 +1,11 @@
 const body = document.body;
 const toggle = document.getElementById('themeToggle');
-const savedTheme = localStorage.getItem('trip-theme');
+let savedTheme = null;
+try {
+  savedTheme = localStorage.getItem('trip-theme');
+} catch {
+  // Storage can be blocked; the rest of the page should still initialize.
+}
 if (savedTheme === 'dark') {
   body.classList.add('dark');
   if (toggle) toggle.textContent = '☀️';
@@ -9,7 +14,11 @@ if (toggle) {
   toggle.addEventListener('click', () => {
     body.classList.toggle('dark');
     const isDark = body.classList.contains('dark');
-    localStorage.setItem('trip-theme', isDark ? 'dark' : 'light');
+    try {
+      localStorage.setItem('trip-theme', isDark ? 'dark' : 'light');
+    } catch {
+      // Theme changes may remain in-memory when storage is blocked.
+    }
     toggle.textContent = isDark ? '☀️' : '🌙';
   });
 }

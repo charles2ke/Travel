@@ -48,8 +48,12 @@ function dayEvents(trip, id, day, index) {
   const uid = `${id}-day-${index + 1}`;
   const zone = day.timezone || trip.timezone;
   const stops = day.stops || [];
-  const replacesBooking = (leg, booking) =>
-    leg.booking === booking.id && (leg.depart || (!booking.time && leg.arrive));
+  const replacesBooking = (leg, booking, legDate) =>
+    leg.booking === booking.id
+    && (
+      (leg.depart && legDate === booking.date)
+      || (!booking.time && leg.arrive && legDate === booking.date)
+    );
   const events = [event({
     uid, stamp, date: day.date,
     summary: `Day ${index + 1}: ${day.title}`,
@@ -64,12 +68,25 @@ function dayEvents(trip, id, day, index) {
     events.push(event({ uid: `${uid}-stop-${i + 1}`, stamp, start, end, summary: stop.name, location: stop.location, description: stop.note }));
   });
 
-  (day.legs || []).forEach((leg, i) => {
-    const { start, end } = legTimes(trip, day, leg);
+  trip.days.forEach((sourceDay, sourceIndex) => {
+    (sourceDay.legs || []).forEach((leg, legIndex) => {
+      if (leg.depart) {
+        if (sourceDay.date !== day.date) return;
+      } else if (leg.arrive) {
+        if (leg.arriveDate && leg.arriveDate !== day.date) return;
+        if (!leg.arriveDate && sourceDay.date !== day.date) return;
+      } else if (sourceDay.date !== day.date) {
+        return;
+      }
+
+    const { start, end } = legTimes(trip, sourceDay, leg);
     if (!start && !end) return;
-    const booking = (trip.bookings || []).find((b) => replacesBooking(leg, b));
+    const booking = (trip.bookings || []).find((b) => replacesBooking(leg, b, sourceDay.date));
+    const legUid = sourceDay.date === day.date
+      ? `${uid}-leg-${legIndex + 1}`
+      : `${uid}-leg-${sourceIndex + 1}-${legIndex + 1}`;
     events.push(event({
-      uid: `${uid}-leg-${i + 1}`, stamp,
+      uid: legUid, stamp,
       start: start || end,
       end: start ? end : null,
       summary: `${start ? '' : 'Arrive: '}${leg.mode[0].toUpperCase()}${leg.mode.slice(1)} ${leg.from} → ${leg.to}`,
@@ -83,12 +100,13 @@ function dayEvents(trip, id, day, index) {
         booking?.note,
       ].filter(Boolean).join('\n'),
     }));
+    });
   });
 
   // Bookings already shown as a timed transport leg are not repeated. A booking with its
   // own time is only repeated by a leg that has the departure, not just the arrival.
-  const legs = trip.days.flatMap((d) => d.legs || []);
-  const shownAsLeg = (b) => legs.some((l) => replacesBooking(l, b));
+  const legs = trip.days.flatMap((d) => (d.legs || []).map((leg) => ({ leg, date: d.date })));
+  const shownAsLeg = (b) => legs.some(({ leg, date }) => replacesBooking(leg, b, date));
   const bookings = (trip.bookings || []).filter((b) => !shownAsLeg(b));
   bookings.filter((b) => b.date === day.date).forEach((booking) => {
     events.push(event({

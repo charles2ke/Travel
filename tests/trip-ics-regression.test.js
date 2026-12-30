@@ -42,6 +42,62 @@ test('arrival-only legs replace untimed bookings, but not timed bookings', () =>
   assert.ok(all.some((item) => item.includes('UID:x-booking-flight-out@travel')));
 });
 
+test('arrival-only overnight legs are assigned to the arrival day calendar', () => {
+  const data = trip();
+  data.days.push({
+    date: '2027-03-06',
+    title: 'Arrival',
+    timezone: 'Europe/Dublin',
+    legs: [],
+  });
+  data.endDate = '2027-03-06';
+  data.days[0].legs = [{
+    mode: 'train',
+    from: 'Dublin',
+    to: 'Belfast',
+    arrive: '08:00',
+    arriveDate: '2027-03-06',
+  }];
+  data.bookings = [];
+
+  const departure = events(ics.dayCalendar(data, 'x', 0));
+  const arrival = events(ics.dayCalendar(data, 'x', 1));
+  assert.ok(!departure.some((item) => item.includes('UID:x-day-1-leg-1@travel')));
+  assert.ok(arrival.some((item) => item.includes('UID:x-day-2-leg-1-1@travel')));
+
+  const tripExport = events(ics.tripCalendar(data, 'x'));
+  assert.equal(tripExport.filter((item) => item.includes('UID:x-day-2-leg-1-1@travel')).length, 1);
+});
+
+test('a timed booking remains when a same-ID leg departs on another day', () => {
+  const data = trip();
+  data.days.push({
+    date: '2027-03-06',
+    title: 'Return',
+    timezone: 'Europe/Dublin',
+    legs: [{
+      mode: 'flight',
+      from: 'Dublin',
+      to: 'London',
+      depart: '14:00',
+      booking: 'flight-out',
+    }],
+  });
+  data.endDate = '2027-03-06';
+  data.days[0].legs = [{
+    mode: 'flight',
+    from: 'Dublin',
+    to: 'London',
+    arrive: '14:00',
+    arriveDate: '2027-03-05',
+    booking: 'flight-out',
+  }];
+  data.bookings[0].time = '14:00';
+
+  const all = events(ics.tripCalendar(data, 'x'));
+  assert.ok(all.some((item) => item.includes('UID:x-booking-flight-out@travel')));
+});
+
 test('booking IDs ending in -end cannot collide with checkout UIDs', () => {
   const data = trip();
   data.days.forEach((day) => { day.legs = []; });

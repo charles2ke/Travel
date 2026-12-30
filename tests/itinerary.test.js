@@ -280,6 +280,37 @@ describe('script.js — module exports', () => {
     expect(panel.classList.contains('open')).toBe(false);
   });
 
+  test('blocked theme storage does not prevent menu initialization', () => {
+    const originalDom = document.body.innerHTML;
+    document.body.innerHTML = `
+      <div id="themeToggle"></div>
+      <div class="menu-wrap">
+        <button id="daysMenuButton" aria-controls="daysMenuPanel" aria-expanded="false"></button>
+        <div id="daysMenuPanel"><a href="#day-1">Day 1</a></div>
+      </div>
+    `;
+    const getItem = jest.spyOn(Storage.prototype, 'getItem').mockImplementation(() => {
+      throw new DOMException('Storage blocked', 'SecurityError');
+    });
+    const setItem = jest.spyOn(Storage.prototype, 'setItem').mockImplementation(() => {
+      throw new DOMException('Storage blocked', 'SecurityError');
+    });
+    jest.resetModules();
+
+    require(JS);
+    const button = document.getElementById('daysMenuButton');
+    const panel = document.getElementById('daysMenuPanel');
+    expect(button.getAttribute('aria-expanded')).toBe('false');
+    button.click();
+    expect(button.getAttribute('aria-expanded')).toBe('true');
+    expect(panel.classList.contains('open')).toBe(true);
+    document.getElementById('themeToggle').click();
+
+    getItem.mockRestore();
+    setItem.mockRestore();
+    document.body.innerHTML = originalDom;
+  });
+
   test('exports pictureSummaries object with 5 city keys', () => {
     expect(mod.pictureSummaries).toBeDefined();
     const keys = Object.keys(mod.pictureSummaries);
